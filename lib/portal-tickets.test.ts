@@ -3,7 +3,7 @@ import { checkRaise, ticketClientId } from './portal-tickets'
 
 describe('portal tickets', () => {
   it('only a client account can see or raise tickets', () => {
-    expect(ticketClientId('hanicks')).toBe('hanicks')
+    expect(ticketClientId('example-co')).toBe('example-co')
     expect(ticketClientId('admin')).toBeNull()
     expect(ticketClientId('client')).toBeNull()
     expect(ticketClientId(undefined)).toBeNull()
