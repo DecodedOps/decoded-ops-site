@@ -2,7 +2,7 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { SignOutButton } from '@/components/SignOutButton'
-import { FileText, ArrowRight, FileSpreadsheet, FileBarChart } from 'lucide-react'
+import { FileText, ArrowRight, FileSpreadsheet, FileBarChart, LifeBuoy } from 'lucide-react'
 import { hubFetch } from '@/lib/hub-fetch'
 
 interface SessionUser {
@@ -147,6 +147,27 @@ export default async function ClientDashboardPage() {
               Browse documents <ArrowRight size={14} />
             </span>
           </Link>
+          {!isAdmin && (
+            <Link
+              href="/clients/tickets"
+              className="p-6 border border-[#d4e8f0] rounded-xl bg-white hover:border-[#219EBC]/40 hover:shadow-[var(--do-shadow-md)] transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-[#FFB703]/15 flex items-center justify-center">
+                  <LifeBuoy size={20} className="text-[#023047]" />
+                </div>
+                <h2 className="text-lg font-bold text-[#023047] group-hover:text-[#219EBC] transition-colors">
+                  Your tickets
+                </h2>
+              </div>
+              <p className="text-sm text-[#5a7d8f] mb-3">
+                See where each ask stands and when to expect it, or raise a new one.
+              </p>
+              <span className="text-sm text-[#219EBC] font-medium group-hover:text-[#023047] flex items-center gap-1">
+                Open tickets <ArrowRight size={14} />
+              </span>
+            </Link>
+          )}
         </div>
 
         {/* Published documents from Hub */}
