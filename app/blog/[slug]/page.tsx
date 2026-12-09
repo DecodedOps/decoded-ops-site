@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import localBlogPosts from '@/data/blog-index.json';
 import { hubFetch } from '@/lib/hub-fetch';
 import { BLOG_REVIEW, BLOG_REVIEW_SCOPE, reviewStatusLabel, formatTargetDate } from '@/lib/blog-review';
+import type { BlogItem } from '@/lib/blog-types';
 
 const HUB_API = process.env.HUB_API_URL || 'http://localhost:3000';
 
@@ -44,7 +45,7 @@ function extractFaqSchema(html: string) {
   return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: entries };
 }
 
-function buildArticleSchema(item: any, slug: string, pubDate: string) {
+function buildArticleSchema(item: BlogItem, slug: string, pubDate: string) {
   const headline = (item.seo?.title || item.title || '').replace(/ \| Decoded Ops$|: Decoded Ops$/, '');
   return {
     '@context': 'https://schema.org',
@@ -92,10 +93,10 @@ export async function generateStaticParams() {
     });
     if (res.ok) {
       const data = await res.json();
-      return (data.items || []).map((item: any) => ({ slug: item.slug }));
+      return (data.items || []).map((item: BlogItem) => ({ slug: item.slug }));
     }
   } catch {}
-  return (localBlogPosts.items || []).map((item: any) => ({ slug: item.slug }));
+  return (localBlogPosts.items || []).map((item: BlogItem) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {

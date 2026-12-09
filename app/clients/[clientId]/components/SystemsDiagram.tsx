@@ -79,10 +79,6 @@ export default function SystemsDiagram({ data }: { data?: SystemsDiagramData }) 
   const svgRef = useRef<SVGSVGElement>(null);
   const d = data || TB_DATA;
 
-  useEffect(() => {
-    buildSVG(mode);
-  }, [mode, d]);
-
   function buildSVG(currentMode: 'chaos' | 'clean') {
     const svg = svgRef.current;
     if (!svg) return;
@@ -194,6 +190,10 @@ export default function SystemsDiagram({ data }: { data?: SystemsDiagramData }) 
     desc.textContent = currentMode === 'chaos' ? d.chaosDescription : d.cleanDescription;
     svg.appendChild(desc);
   }
+
+  useEffect(() => {
+    buildSVG(mode);
+  }, [mode, d]);
 
   return (
     <div className="bg-[#023047] rounded-2xl p-12 text-white">

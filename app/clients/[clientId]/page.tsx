@@ -31,6 +31,7 @@ const LEGACY_PROPOSAL_REDIRECTS: Record<string, string> = {
   // 'scotshirts': '',
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the six proposal data files have different shapes (optional demo/portalMockup, differing roadmap/systems fields); a shared type needs a data-model change
 const proposals: Record<string, any> = {
   tacklebag: tacklebagProposal,
   'tacklebag-v2': tacklebagProposalV2,
