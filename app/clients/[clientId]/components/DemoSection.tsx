@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Line } from 'react-chartjs-2';
+import type { Chart } from 'chart.js';
 import { Zap, TrendingUp, Lightbulb } from 'lucide-react';
 import {
   Chart as ChartJS,
@@ -111,6 +112,27 @@ const originalStock: Stock[] = [
 
 const DEFAULT_STOCKS = originalStock;
 
+type Alert = { text: string; level: string; detail: string };
+
+function statusFor(stock: number, min: number) {
+  return stock === 0 ? 'out' : stock < min ? 'low' : 'ok';
+}
+
+function buildAlerts(currentStocks: Stock[]): Alert[] {
+  const alerts: Alert[] = [];
+  currentStocks.forEach(r => {
+    const st = statusFor(r.stock, r.min);
+    if (st !== 'ok') {
+      alerts.push({
+        text: r.product.split(' (')[0],
+        level: st === 'out' ? 'crit' : 'warn',
+        detail: st === 'out' ? 'Out of stock — reorder immediately' : `Stock at ${r.stock} (min: ${r.min})`,
+      });
+    }
+  });
+  return alerts;
+}
+
 export default function DemoSection({ data }: { data: DemoData }) {
   const stockSource = data.stocks || DEFAULT_STOCKS;
   const [stocks, setStocks] = useState<Stock[]>(stockSource.map(r => ({ ...r })));
@@ -123,14 +145,12 @@ export default function DemoSection({ data }: { data: DemoData }) {
   const [isSimulating, setIsSimulating] = useState(false);
   const [simLog, setSimLog] = useState<string[]>([]);
   const [logShown, setLogShown] = useState(false);
-  const [alerts, setAlerts] = useState<Array<{ text: string; level: string; detail: string }>>([]);
-  const chartRef = useRef<any>(null);
+  const [alerts, setAlerts] = useState<Alert[]>(() => buildAlerts(stocks));
+  const chartRef = useRef<Chart<'line'>>(null);
   const stocksRef = useRef(stocks);
-  stocksRef.current = stocks;
-
-  function statusFor(stock: number, min: number) {
-    return stock === 0 ? 'out' : stock < min ? 'low' : 'ok';
-  }
+  useEffect(() => {
+    stocksRef.current = stocks;
+  }, [stocks]);
 
   function badgeFor(stock: number, min: number, ordered: boolean) {
     if (ordered) return <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold" style={{ background: 'rgba(33,158,188,0.1)', color: '#1565C0' }}>Ordered</span>;
@@ -141,18 +161,7 @@ export default function DemoSection({ data }: { data: DemoData }) {
   }
 
   function updateAlerts(currentStocks: Stock[]) {
-    const alerts: Array<{ text: string; level: string; detail: string }> = [];
-    currentStocks.forEach(r => {
-      const st = statusFor(r.stock, r.min);
-      if (st !== 'ok') {
-        alerts.push({
-          text: r.product.split(' (')[0],
-          level: st === 'out' ? 'crit' : 'warn',
-          detail: st === 'out' ? 'Out of stock — reorder immediately' : `Stock at ${r.stock} (min: ${r.min})`,
-        });
-      }
-    });
-    setAlerts(alerts);
+    setAlerts(buildAlerts(currentStocks));
   }
 
   function handleFulfill(i: number) {
@@ -241,10 +250,6 @@ export default function DemoSection({ data }: { data: DemoData }) {
       step++;
     }, 350);
   }
-
-  useEffect(() => {
-    updateAlerts(stocks);
-  }, []);
 
   const filteredStocks = filter === 'all'
     ? stocks

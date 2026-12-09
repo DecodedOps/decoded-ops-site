@@ -31,7 +31,7 @@ export default async function RelatedPosts({ currentSlug, cluster }: { currentSl
 
   const posts = await fetchPublishedPosts();
   const related = posts
-    .filter((p) => p.slug !== currentSlug && (p as any).cluster === cluster)
+    .filter((p) => p.slug !== currentSlug && p.cluster === cluster)
     .slice(0, 3);
 
   if (related.length === 0) return null;
@@ -40,7 +40,7 @@ export default async function RelatedPosts({ currentSlug, cluster }: { currentSl
     <div className="related" data-od-id="related-posts">
       <h3>Related reading</h3>
       <div className="related-list">
-        {related.map((post: any) => {
+        {related.map((post: RelatedPost) => {
           const tag = post.category || post.cluster || cluster;
           return (
             <Link key={post.slug} href={`/blog/${post.slug}`}>
