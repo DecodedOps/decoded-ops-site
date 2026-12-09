@@ -10,15 +10,15 @@ export const authConfig = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.clientId = (user as any).clientId
-        token.role = (user as any).role
+        token.clientId = (user as { clientId?: string }).clientId
+        token.role = (user as { role?: string }).role
       }
       return token
     },
     async session({ session, token }) {
       if (session.user) {
-        ;(session.user as any).clientId = token.clientId
-        ;(session.user as any).role = token.role
+        ;(session.user as { clientId?: unknown }).clientId = token.clientId
+        ;(session.user as { role?: unknown }).role = token.role
       }
       return session
     },

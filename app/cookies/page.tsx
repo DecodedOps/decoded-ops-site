@@ -8,6 +8,7 @@ import '@/app/d17-resources.css';
 import '@/app/design-system/site-v3.css';
 import { OG_IMAGE, OG_IMAGE_PATH } from '@/lib/seo';
 import s from './page.module.css';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Cookie Policy | decodedops.co.uk',
@@ -191,7 +192,7 @@ export default function CookiesPage() {
               <h2 id="s-contact">Contact me</h2>
               <p>If you have questions about my use of cookies or this policy, please
                 <a href="/contact" style={{ color: 'var(--do-text-primary)', fontWeight: 600 }}>contact me</a>.</p>
-              <p><a href="/" style={{ color: 'var(--do-text-primary)', fontWeight: 600 }}>Back to home</a></p>
+              <p><Link href="/" style={{ color: 'var(--do-text-primary)', fontWeight: 600 }}>Back to home</Link></p>
             </section>
 
           </div>

@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import localBlogPosts from '@/data/blog-index.json'
 import routeSlugs from '@/data/route-slugs.json'
 import { hubFetch } from '@/lib/hub-fetch'
+import type { BlogItem } from '@/lib/blog-types';
 
 const BASE_URL = 'https://decodedops.co.uk'
 const HUB_API = process.env.HUB_API_URL || 'http://localhost:3000'
@@ -21,7 +22,7 @@ async function fetchComparePages(): Promise<{ slug: string; updatedAt?: string }
 }
 
 async function fetchBlogPosts() {
-  let hubItems: any[] = [];
+  let hubItems: BlogItem[] = [];
   try {
     const res = await hubFetch(`${HUB_API}/api/content/index`, {
       next: { revalidate: 300 },
@@ -34,9 +35,9 @@ async function fetchBlogPosts() {
 
   // Merge with local blog-index.json so posts present locally but missing
   // from the hub API index (e.g. orderwise — BUG-WEB-018) still appear.
-  const hubSlugs = new Set(hubItems.map((p: any) => p.slug));
+  const hubSlugs = new Set(hubItems.map((p: BlogItem) => p.slug));
   const localOnly = (localBlogPosts.items || []).filter(
-    (p: any) => !hubSlugs.has(p.slug)
+    (p: BlogItem) => !hubSlugs.has(p.slug)
   );
   return [...hubItems, ...localOnly];
 }
@@ -107,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   // Blog posts
-  const blogPages: MetadataRoute.Sitemap = posts.map((post: any) => ({
+  const blogPages: MetadataRoute.Sitemap = posts.map((post: BlogItem) => ({
     url: `${BASE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.date || post.publishedDate || new Date()),
     changeFrequency: 'yearly' as const,
