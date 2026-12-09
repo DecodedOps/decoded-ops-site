@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone CommonJS dev tooling run by hand, not shipped app code.
+    ".context/tools/**",
   ]),
 ]);
 

@@ -10,6 +10,7 @@ export function CookieConsent() {
   useEffect(() => {
     const stored = readConsent();
     if (stored) applyConsent(stored);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- consent lives in localStorage, so it can only be read after hydration; reading it during render would mismatch the server HTML
     else setVisible(true);
     const reopen = () => setVisible(true);
     window.addEventListener(OPEN_SETTINGS_EVENT, reopen);

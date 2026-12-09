@@ -78,8 +78,8 @@ export async function POST(req: NextRequest) {
     })
   } catch (error) {
     console.error('[login] error type:', error?.constructor?.name)
-    console.error('[login] error message:', (error as any)?.message)
-    console.error('[login] error cause:', (error as any)?.cause)
+    console.error('[login] error message:', (error as { message?: unknown } | null)?.message)
+    console.error('[login] error cause:', (error as { cause?: unknown } | null)?.cause)
     console.error('[login] full error:', JSON.stringify(error, null, 2))
     if (error instanceof AuthError) {
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 })

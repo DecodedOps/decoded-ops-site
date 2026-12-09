@@ -1,0 +1,28 @@
+# checks: lint, type check, price audit and nav coverage on every PR and push to main (DecodedOps/delivery#250).
+# Keeps main passing these checks. Node matches the Dockerfile (node:20).
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npx eslint .
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Price audit
+        run: node .context/price-audit.mjs
+      - name: Nav coverage
+        run: node .context/check-nav-coverage.mjs

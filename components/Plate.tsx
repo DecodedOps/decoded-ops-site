@@ -32,20 +32,14 @@ export function Plate({
   const svgRef = useRef<SVGSVGElement>(null);
   const prefix = (p || no.toLowerCase()).replace(/[^a-z0-9-]/g, '-');
 
-  if (!no) {
-    if (typeof console !== 'undefined') {
-      console.warn('Plate refused: no drawing number');
-    }
-    return null;
-  }
-
   useEffect(() => {
+    if (!no) return;
     document.documentElement.classList.add('sk-js');
   }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg) return;
+    if (!svg || !no) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -89,6 +83,7 @@ export function Plate({
   }, []);
 
   useEffect(() => {
+    if (!no) return;
     const register = (window.DO_PLATES = window.DO_PLATES || []);
     if (register.some((item) => item.no === no)) {
       console.warn('Plate number issued twice on this page:', no);
@@ -101,6 +96,13 @@ export function Plate({
       });
     }
   }, [no, rev, title]);
+
+  if (!no) {
+    if (typeof console !== 'undefined') {
+      console.warn('Plate refused: no drawing number');
+    }
+    return null;
+  }
 
   const uid = prefix;
 
