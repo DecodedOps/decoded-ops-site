@@ -4,6 +4,7 @@ import { ArrowRight, ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import { BreadcrumbSchema } from '@/components/BreadcrumbSchema';
+import { sanitizeContentHtml } from '@/lib/sanitize-content-html';
 import { hubFetch } from '@/lib/hub-fetch';
 import { BLOG_REVIEW, BLOG_REVIEW_SCOPE, reviewStatusLabel } from '@/lib/blog-review';
 
@@ -99,7 +100,7 @@ export default async function ComparePage({ params, searchParams }: PageProps) {
 
       <section className="g-white" data-od-id="article">
         <div className="wrap prose">
-          <div className="do-blog-prose" dangerouslySetInnerHTML={{ __html: item.html || '' }} />
+          <div className="do-blog-prose" dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(item.html) }} />
           <div className="post-cta" data-od-id="post-cta">
             <h3 className="h3">Want it looked at against your operation?</h3>
             <p>Book a free discovery call and I&apos;ll go through how your orders really move, and tell you what is worth changing, whichever system you end up on.</p>

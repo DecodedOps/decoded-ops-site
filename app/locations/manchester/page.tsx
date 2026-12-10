@@ -1,3 +1,4 @@
+import { jsonLdString } from '@/lib/json-ld';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { BreadcrumbSchema } from '@/components/BreadcrumbSchema';
@@ -175,7 +176,7 @@ export default function ManchesterPage() {
       <LocalIconSprite />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(locationSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(locationSchema) }}
       />
       <BreadcrumbSchema items={[
         { name: 'Home', url: 'https://decodedops.co.uk/' },
