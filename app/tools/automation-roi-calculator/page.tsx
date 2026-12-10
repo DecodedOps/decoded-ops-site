@@ -1,3 +1,4 @@
+import { jsonLdString } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AutomationRoiCalculator } from '@/components/calculators/AutomationRoiCalculator';
@@ -45,7 +46,7 @@ export default function AutomationRoiCalculatorPage() {
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
       {/* Hero — hero-split: copy left, DO-ART-995 right */}
       <section className="g-off hero" data-od-id="hero">

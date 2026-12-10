@@ -8,6 +8,7 @@ import RelatedPosts from '@/components/RelatedPosts';
 import { BreadcrumbSchema } from '@/components/BreadcrumbSchema';
 import type { Metadata } from 'next';
 import localBlogPosts from '@/data/blog-index.json';
+import { sanitizeContentHtml } from '@/lib/sanitize-content-html';
 import { hubFetch } from '@/lib/hub-fetch';
 import { BLOG_REVIEW, BLOG_REVIEW_SCOPE, reviewStatusLabel, formatTargetDate } from '@/lib/blog-review';
 import type { BlogItem } from '@/lib/blog-types';
@@ -255,7 +256,7 @@ export default async function BlogPost({ params, searchParams }: PageProps) {
         <div className="wrap prose">
           <div
             className="do-blog-prose"
-            dangerouslySetInnerHTML={{ __html: item.html || '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeContentHtml(item.html) }}
           />
 
           {/* Inline image 2 — when video is present, image[0] moves here */}
