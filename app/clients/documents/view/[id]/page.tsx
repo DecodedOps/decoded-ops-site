@@ -157,6 +157,7 @@ export default async function DocumentViewPage({ params }: { params: Promise<{ i
             }}
           >
             <iframe
+              sandbox="allow-scripts allow-modals"
               srcDoc={doc.html_content}
               style={{ width: '100%', height: '100%', border: 'none', position: 'absolute', inset: 0 }}
               title={doc.title}
