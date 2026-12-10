@@ -1,3 +1,4 @@
+import { jsonLdString } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RtoCalculator } from '@/components/calculators/RtoCalculator';
@@ -46,7 +47,7 @@ export default function RtoCalculatorPage() {
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
       {/* Hero — hero-split: copy left, DO-ART-998 right */}
       <section className="g-off hero" data-od-id="hero">
