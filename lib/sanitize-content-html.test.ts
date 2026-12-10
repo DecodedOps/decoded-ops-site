@@ -37,6 +37,11 @@ describe('sanitizeContentHtml', () => {
     expect(sanitizeContentHtml('<iframe src="https://evil.example/x"></iframe>')).not.toContain('iframe');
   });
 
+  it('numbered lists keep their start, type and value', () => {
+    const l = '<ol start="7" type="a"><li value="9">Nine</li></ol>';
+    expect(sanitizeContentHtml(l)).toBe(l);
+  });
+
   it('handles empty input', () => {
     expect(sanitizeContentHtml(null)).toBe('');
     expect(sanitizeContentHtml(undefined)).toBe('');

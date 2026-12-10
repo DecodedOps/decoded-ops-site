@@ -19,6 +19,8 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedAttributes: {
     '*': GLOBAL_ATTRS,
     a: ['href', 'name', 'target', 'rel'],
+    ol: ['start', 'type', 'reversed'],
+    li: ['value'],
     img: ['src', 'srcset', 'sizes', 'alt', 'loading'],
     source: ['src', 'srcset', 'type', 'media'],
     video: ['src', 'poster', 'controls', 'width', 'height'],
