@@ -143,9 +143,7 @@ export function ProjectStatus({ project }: { project: ClientProject }) {
           <ul className={`${card} divide-y divide-[#d4e8f0]`}>
             {project.milestones.map((m, i) => (
               <li key={`${m.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <span className="text-sm text-[#023047]">
-                  {m.label && <span className="font-semibold">{m.label}</span>}{m.label && m.title ? ': ' : ''}{m.title}
-                </span>
+                <span className="text-sm text-[#023047]">{m.title || m.label}</span>
                 <span className="text-sm text-[#5a7d8f]">{fmtDate(m.date) || 'Date being confirmed'}</span>
               </li>
             ))}
