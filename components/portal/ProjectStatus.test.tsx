@@ -32,7 +32,7 @@ describe('ProjectStatus', () => {
   it('renders mid-delivery', () => {
     const html = render(base)
     expect(html).toContain('data-variant="mid-delivery"')
-    expect(html).toContain('of which 1 live')
+    expect(html).toContain('of which 1 is live and in use')
     expect(html).toContain('Date being confirmed')
     expect(html).toContain('20 Dec 2026')
     expect(html).toContain('held for a check')

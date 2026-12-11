@@ -46,7 +46,7 @@ function StageBar({ stages }: { stages: ClientProject['stages'] }) {
 
 function Tiles({ summary }: { summary: ClientProject['summary'] }) {
   const tiles = [
-    { n: summary.done, label: 'Done', sub: `of which ${summary.live} live` },
+    { n: summary.done, label: 'Done', sub: `of which ${summary.live} ${summary.live === 1 ? 'is' : 'are'} live and in use` },
     { n: summary.working, label: 'Being worked on now', sub: '' },
     { n: summary.left, label: 'Left to do', sub: '' },
   ]
@@ -75,18 +75,21 @@ function AreaCard({ area }: { area: ProjectArea }) {
         <div>
           <h4 className={colHead}>Done</h4>
           <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.done.length === 0 && <li className="text-[#5a7d8f]">Nothing yet</li>}
             {area.done.map(f => <li key={f.name}>{f.name}{f.live && <Tag tone="live">Live</Tag>}</li>)}
           </ul>
         </div>
         <div>
           <h4 className={colHead}>Working on</h4>
           <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.working.length === 0 && <li className="text-[#5a7d8f]">Nothing</li>}
             {area.working.map(f => <li key={f.name}>{f.name}{f.held && <Tag tone="held">held for a check</Tag>}</li>)}
           </ul>
         </div>
         <div>
           <h4 className={colHead}>Left to do</h4>
           <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.left.length === 0 && <li className="text-[#5a7d8f]">Nothing</li>}
             {area.left.map(f => <li key={f}>{f}</li>)}
           </ul>
         </div>
@@ -121,7 +124,8 @@ export function ProjectStatus({ project }: { project: ClientProject }) {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-[#023047] mb-2">Your project</h1>
         <p className="text-[#5a7d8f]">
-          {project.name}{updated && <> · Updated {updated}</>}
+          {project.client_name ? `${project.client_name} · ` : ''}{project.name}.{updated && <> Updated {updated}.</>}{' '}
+          This page is read from our delivery board every morning, so it matches what we are working on.
         </p>
         {allLive && (
           <p className="mt-3 text-[#023047] font-medium">Everything in your signed scope is live.</p>
@@ -179,7 +183,7 @@ export function ProjectStatus({ project }: { project: ClientProject }) {
         )}
         {areas.length > 0 && (
           <p className="mt-4 text-xs text-[#5a7d8f]">
-            Done means built and checked. Live means it is also in use in your business. Something can be done and not yet live.
+            Live means in daily use. Done means finished and checked by us, waiting for a release. Questions? Reply to your weekly report or use Support.
           </p>
         )}
       </section>
