@@ -2,8 +2,9 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { SignOutButton } from '@/components/SignOutButton'
-import { FileText, ArrowRight, FileSpreadsheet, FileBarChart } from 'lucide-react'
+import { FileText, ArrowRight, FileSpreadsheet, FileBarChart, ListChecks } from 'lucide-react'
 import { hubFetch } from '@/lib/hub-fetch'
+import { fetchClientProject } from '@/lib/client-project'
 
 interface SessionUser {
   name?: string | null
@@ -102,6 +103,7 @@ export default async function ClientDashboardPage() {
   const isAdmin = clientId === 'admin'
 
   const hubDocs = await fetchHubDocs(clientId)
+  const hasProject = clientId !== 'admin' && (await fetchClientProject(clientId)) !== null
 
   return (
     <main className="min-h-screen bg-[#F8F9FA]">
@@ -147,6 +149,27 @@ export default async function ClientDashboardPage() {
               Browse documents <ArrowRight size={14} />
             </span>
           </Link>
+          {hasProject && (
+            <Link
+              href="/clients/project"
+              className="p-6 border border-[#d4e8f0] rounded-xl bg-white hover:border-[#219EBC]/40 hover:shadow-[var(--do-shadow-md)] transition-all group"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-lg bg-[#219EBC]/10 flex items-center justify-center">
+                  <ListChecks size={20} className="text-[#219EBC]" />
+                </div>
+                <h2 className="text-lg font-bold text-[#023047] group-hover:text-[#219EBC] transition-colors">
+                  Your project
+                </h2>
+              </div>
+              <p className="text-sm text-[#5a7d8f] mb-3">
+                See what is done, what we are working on and what is left.
+              </p>
+              <span className="text-sm text-[#219EBC] font-medium group-hover:text-[#023047] flex items-center gap-1">
+                View project <ArrowRight size={14} />
+              </span>
+            </Link>
+          )}
         </div>
 
         {/* Published documents from Hub */}

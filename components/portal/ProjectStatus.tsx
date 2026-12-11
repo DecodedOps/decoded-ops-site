@@ -1,0 +1,197 @@
+import type { ClientProject, ProjectArea, StageState } from '@/lib/client-project'
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function fmtDate(v: string | null): string {
+  if (!v) return ''
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
+const card = 'bg-white border border-[#d4e8f0] rounded-xl'
+const h2 = 'text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-4'
+const colHead = 'text-[11px] font-semibold uppercase tracking-wider text-[#5a7d8f] mb-2'
+
+function Tag({ children, tone }: { children: React.ReactNode; tone: 'live' | 'held' }) {
+  const cls = tone === 'live'
+    ? 'bg-[#219EBC]/10 text-[#023047] border-[#219EBC]/30'
+    : 'bg-[#FFB703]/15 text-[#023047] border-[#FFB703]/40'
+  return <span className={`ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${cls}`}>{children}</span>
+}
+
+function StageBar({ stages }: { stages: ClientProject['stages'] }) {
+  if (stages.length === 0) return null
+  const dot: Record<StageState, string> = {
+    done: 'bg-[#023047] border-[#023047]',
+    now: 'bg-[#219EBC] border-[#219EBC]',
+    todo: 'bg-white border-[#d4e8f0]',
+  }
+  return (
+    <section aria-label="Stages" className={`${card} p-5 mb-6`}>
+      <ol className="flex flex-col md:flex-row gap-4 md:gap-2">
+        {stages.map(s => (
+          <li key={s.label} data-state={s.state} className="flex md:flex-1 md:flex-col items-start gap-3 md:gap-2">
+            <span className={`mt-1 w-3 h-3 rounded-full border-2 shrink-0 ${dot[s.state]}`} />
+            <span>
+              <span className="block text-sm font-semibold text-[#023047]">{s.label}</span>
+              {s.sub && <span className="block text-xs text-[#5a7d8f]">{s.sub}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function Tiles({ summary }: { summary: ClientProject['summary'] }) {
+  const tiles = [
+    { n: summary.done, label: 'Done', sub: `of which ${summary.live} live` },
+    { n: summary.working, label: 'Being worked on now', sub: '' },
+    { n: summary.left, label: 'Left to do', sub: '' },
+  ]
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      {tiles.map(t => (
+        <div key={t.label} className={`${card} p-5`}>
+          <div className="text-3xl font-bold text-[#023047]">{t.n}</div>
+          <div className="text-sm font-medium text-[#023047]">{t.label}</div>
+          {t.sub && <div className="text-xs text-[#5a7d8f]">{t.sub}</div>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function AreaCard({ area }: { area: ProjectArea }) {
+  const total = area.done.length + area.working.length + area.left.length
+  return (
+    <article className={`${card} p-5`} data-area={area.name}>
+      <div className="flex items-baseline justify-between gap-3 mb-4">
+        <h3 className="text-base font-bold text-[#023047]">{area.name}</h3>
+        <span className="text-xs text-[#5a7d8f]">{area.done.length} of {total} done</span>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div>
+          <h4 className={colHead}>Done</h4>
+          <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.done.map(f => <li key={f.name}>{f.name}{f.live && <Tag tone="live">Live</Tag>}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 className={colHead}>Working on</h4>
+          <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.working.map(f => <li key={f.name}>{f.name}{f.held && <Tag tone="held">held for a check</Tag>}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 className={colHead}>Left to do</h4>
+          <ul className="space-y-1.5 text-sm text-[#023047]">
+            {area.left.map(f => <li key={f}>{f}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 className={colHead}>When</h4>
+          {area.when.label && <p className="text-sm font-medium text-[#023047]">{area.when.label}</p>}
+          {area.when.note && <p className="text-xs text-[#5a7d8f]">{area.when.note}</p>}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export function ProjectEmpty() {
+  return (
+    <div className={`${card} p-8 text-center`} data-variant="empty">
+      <h2 className="text-lg font-bold text-[#023047] mb-2">Nothing to show here yet</h2>
+      <p className="text-sm text-[#5a7d8f]">
+        When your project plan is ready it will appear on this page. Your documents are in the document library.
+      </p>
+    </div>
+  )
+}
+
+export function ProjectStatus({ project }: { project: ClientProject }) {
+  const { areas, summary } = project
+  const allLive = areas.length > 0 && areas.every(a => a.working.length === 0 && a.left.length === 0 && a.done.length > 0 && a.done.every(f => f.live))
+  const updated = fmtDate(project.updated_at)
+
+  return (
+    <div data-variant={areas.length === 0 ? 'no-features' : allLive ? 'all-live' : 'mid-delivery'}>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-[#023047] mb-2">Your project</h1>
+        <p className="text-[#5a7d8f]">
+          {project.name}{updated && <> · Updated {updated}</>}
+        </p>
+        {allLive && (
+          <p className="mt-3 text-[#023047] font-medium">Everything in your signed scope is live.</p>
+        )}
+      </div>
+
+      <StageBar stages={project.stages} />
+      {areas.length > 0 && <Tiles summary={summary} />}
+
+      <section className="mb-8">
+        <h2 className={h2}>Dates we are working to</h2>
+        {project.milestones.length === 0 ? (
+          <p className="text-sm text-[#5a7d8f]">Dates will appear here once they are agreed.</p>
+        ) : (
+          <ul className={`${card} divide-y divide-[#d4e8f0]`}>
+            {project.milestones.map((m, i) => (
+              <li key={`${m.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <span className="text-sm text-[#023047]">
+                  {m.label && <span className="font-semibold">{m.label}</span>}{m.label && m.title ? ': ' : ''}{m.title}
+                </span>
+                <span className="text-sm text-[#5a7d8f]">{fmtDate(m.date) || 'Date being confirmed'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className={h2}>Waiting on you</h2>
+        {project.waiting_on_you.length === 0 ? (
+          <p className="text-sm text-[#5a7d8f]">Nothing is waiting on you right now.</p>
+        ) : (
+          <ul className={`${card} divide-y divide-[#d4e8f0]`}>
+            {project.waiting_on_you.map((w, i) => (
+              <li key={`${w.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <span className="text-sm text-[#023047]">{w.title}</span>
+                {fmtDate(w.asked_on) && <span className="text-xs text-[#5a7d8f]">Asked {fmtDate(w.asked_on)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className={h2}>What is built and what is left, by area</h2>
+        {areas.length === 0 ? (
+          <div className={`${card} p-6`}>
+            <h3 className="text-base font-bold text-[#023047] mb-1">Your feature list is being prepared</h3>
+            <p className="text-sm text-[#5a7d8f]">
+              We are listing every feature in your signed scope. It will show here, area by area, as soon as it is ready.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">{areas.map(a => <AreaCard key={a.name} area={a} />)}</div>
+        )}
+        {areas.length > 0 && (
+          <p className="mt-4 text-xs text-[#5a7d8f]">
+            Done means built and checked. Live means it is also in use in your business. Something can be done and not yet live.
+          </p>
+        )}
+      </section>
+
+      {allLive && (
+        <section className={`${card} p-6`}>
+          <h2 className="text-base font-bold text-[#023047] mb-1">What happens next</h2>
+          <p className="text-sm text-[#5a7d8f]">
+            Your scope is complete. If you want to add something, tell us and we will agree it with you before any work starts.
+          </p>
+        </section>
+      )}
+    </div>
+  )
+}
