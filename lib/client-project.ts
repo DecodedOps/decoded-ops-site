@@ -1,0 +1,92 @@
+import { hubFetch } from '@/lib/hub-fetch'
+
+export type StageState = 'done' | 'now' | 'todo'
+
+export interface ProjectStage { label: string; sub: string; state: StageState }
+export interface ProjectMilestone { date: string | null; label: string; title: string; state: string }
+export interface WaitingItem { title: string; asked_on: string | null }
+export interface AreaDone { name: string; live: boolean }
+export interface AreaWorking { name: string; held: boolean }
+export interface ProjectArea {
+  name: string
+  done: AreaDone[]
+  working: AreaWorking[]
+  left: string[]
+  when: { label: string; note: string }
+}
+export interface ClientProject {
+  name: string
+  client_name: string
+  updated_at: string | null
+  stages: ProjectStage[]
+  summary: { done: number; live: number; working: number; left: number }
+  milestones: ProjectMilestone[]
+  waiting_on_you: WaitingItem[]
+  areas: ProjectArea[]
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
+
+/** Turns the hub answer into a ClientProject. Any field may be missing; returns null when there is no project. */
+export function normaliseClientProject(raw: unknown): ClientProject | null {
+  const p = obj(obj(raw).project)
+  if (!obj(raw).project || Object.keys(p).length === 0) return null
+
+  const areas: ProjectArea[] = arr(p.areas)
+    .map(obj)
+    .filter(a => str(a.name))
+    .map(a => ({
+      name: str(a.name),
+      done: arr(a.done).map(obj).filter(x => str(x.name)).map(x => ({ name: str(x.name), live: x.live === true })),
+      working: arr(a.working).map(obj).filter(x => str(x.name)).map(x => ({ name: str(x.name), held: x.held === true })),
+      left: arr(a.left).filter((x): x is string => typeof x === 'string' && x.length > 0),
+      when: { label: str(obj(a.when).label), note: str(obj(a.when).note) },
+    }))
+
+  const countedDone = areas.reduce((n, a) => n + a.done.length, 0)
+  const s = obj(p.summary)
+  return {
+    name: str(p.name) || 'Your project',
+    client_name: str(p.client_name),
+    updated_at: str(p.updated_at) || null,
+    stages: arr(p.stages).map(obj).filter(x => str(x.label)).map(x => ({
+      label: str(x.label),
+      sub: str(x.sub),
+      state: x.state === 'done' || x.state === 'now' ? x.state : 'todo',
+    })),
+    summary: {
+      done: s.done === undefined ? countedDone : num(s.done),
+      live: num(s.live),
+      working: num(s.working),
+      left: num(s.left),
+    },
+    milestones: arr(p.milestones).map(obj).filter(x => str(x.title) || str(x.label)).map(x => ({
+      date: str(x.date) || null,
+      label: str(x.label),
+      title: str(x.title),
+      state: str(x.state),
+    })),
+    waiting_on_you: arr(p.waiting_on_you).map(obj).filter(x => str(x.title)).map(x => ({
+      title: str(x.title),
+      asked_on: str(x.asked_on) || null,
+    })),
+    areas,
+  }
+}
+
+/** Server-only. The clientId must come from the session. Any failure reads as "no project". */
+export async function fetchClientProject(clientId: string): Promise<ClientProject | null> {
+  const hubUrl = process.env.HUB_API_URL
+  if (!hubUrl || !clientId) return null
+  try {
+    const res = await hubFetch(`${hubUrl}/api/public/client-project?clientId=${encodeURIComponent(clientId)}`, { cache: 'no-store' })
+    if (!res.ok) return null
+    return normaliseClientProject(await res.json())
+  } catch {
+    return null
+  }
+}
