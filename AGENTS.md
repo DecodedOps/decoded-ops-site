@@ -114,7 +114,7 @@ Every app ships the same way. Read DO-SOP-022 "Releases" (hub `documents`, proje
   Client-portal pages use inline `style={{}}` objects with the same colours. Don't unify
   unless asked.
 - **Content honesty rule.** Never invent numbers or client details; stats must trace to real
-  client results or cited external benchmarks (see `.context/backlog.md`).
+  client results or cited external benchmarks.
 - **Blog and client-portal documents are hub-fed, not owned here.** Blog posts:
   `HUB_API_URL/api/content/index` + `/api/content/detail`, falling back to
   `data/blog-index.json` at build time. Client documents: proxied from the hub's
