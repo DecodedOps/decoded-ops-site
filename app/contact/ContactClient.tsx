@@ -50,6 +50,8 @@ export function ContactClient() {
       if (typeof window !== 'undefined') {
         const w = window as { gtag?: (...args: unknown[]) => void };
         w.gtag?.('event', 'conversion', { send_to: 'G-SN2Z3J31CZ', event_category: 'contact', event_label: 'contact_form_submission' });
+        // GA4 key event for the Google Ads test (infrastructure#904): contact form sent.
+        w.gtag?.('event', 'walkthrough_request', { method: 'contact_form', product: new URLSearchParams(window.location.search).get('product') ?? 'none' });
       }
       setFormState({
         status: 'success',
@@ -102,6 +104,11 @@ export function ContactClient() {
                 rel="noopener noreferrer"
                 className="btn btn--primary"
                 data-od-id="hero-cta"
+                onClick={() => {
+                  // GA4 key event for the Google Ads test (infrastructure#904): booking link opened.
+                  const w = window as { gtag?: (...args: unknown[]) => void };
+                  w.gtag?.('event', 'walkthrough_request', { method: 'booking_link', product: new URLSearchParams(window.location.search).get('product') ?? 'none' });
+                }}
               >
                 <svg className="ic ic-16" aria-hidden="true"><use href="#i-calendar" /></svg> Book a free discovery call
               </a>
