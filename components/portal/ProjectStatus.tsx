@@ -1,4 +1,7 @@
-import type { ClientProject, ProjectArea, StageState } from '@/lib/client-project'
+import type { ClientProject, DateStatus, ProjectArea, StageState, WaitingItem } from '@/lib/client-project'
+import { BOOKING_URL } from '@/lib/constants'
+
+const SUPPORT_EMAIL = 'support@decodedops.co.uk'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -18,6 +21,35 @@ function Tag({ children, tone }: { children: React.ReactNode; tone: 'live' | 'he
     ? 'bg-[#219EBC]/10 text-[#023047] border-[#219EBC]/30'
     : 'bg-[#FFB703]/15 text-[#023047] border-[#FFB703]/40'
   return <span className={`ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${cls}`}>{children}</span>
+}
+
+function daysAgo(v: string | null, now: Date): number | null {
+  if (!v) return null
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return null
+  return Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 86_400_000)
+}
+
+function StatusChip({ status }: { status: DateStatus }) {
+  if (!status) return null
+  const tone: Record<Exclude<DateStatus, ''>, string> = {
+    'Done': 'bg-[#023047] text-white border-[#023047]',
+    'On track': 'bg-[#219EBC]/10 text-[#023047] border-[#219EBC]/30',
+    'Planned': 'bg-white text-[#5a7d8f] border-[#d4e8f0]',
+    'Later than planned': 'bg-[#FFB703]/15 text-[#023047] border-[#FFB703]/40',
+    'Date being confirmed': 'bg-white text-[#5a7d8f] border-[#d4e8f0]',
+  }
+  return <span data-status={status} className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${tone[status]}`}>{status}</span>
+}
+
+/** Each waiting item carries one real way to answer: an email to support (it opens a ticket) or the booking page. */
+function WaitingButton({ item }: { item: WaitingItem }) {
+  const cls = 'inline-flex items-center justify-center text-sm font-semibold px-4 py-2 rounded-lg border border-[#219EBC] text-[#023047] hover:bg-[#219EBC]/10 whitespace-nowrap min-h-[44px]'
+  if (item.action === 'book') {
+    return <a className={cls} href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a time</a>
+  }
+  const href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(item.title)}`
+  return <a className={cls} href={href}>{item.action === 'upload' ? 'Email the file' : 'Reply to Craig'}</a>
 }
 
 function StageBar({ stages }: { stages: ClientProject['stages'] }) {
@@ -114,7 +146,7 @@ export function ProjectEmpty() {
   )
 }
 
-export function ProjectStatus({ project }: { project: ClientProject }) {
+export function ProjectStatus({ project, now = new Date() }: { project: ClientProject; now?: Date }) {
   const { areas, summary } = project
   const allLive = areas.length > 0 && areas.every(a => a.working.length === 0 && a.left.length === 0 && a.done.length > 0 && a.done.every(f => f.live))
   const updated = fmtDate(project.updated_at)
@@ -142,9 +174,10 @@ export function ProjectStatus({ project }: { project: ClientProject }) {
         ) : (
           <ul className={`${card} divide-y divide-[#d4e8f0]`}>
             {project.milestones.map((m, i) => (
-              <li key={`${m.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <span className="text-sm text-[#023047]">{m.title || m.label}</span>
-                <span className="text-sm text-[#5a7d8f]">{fmtDate(m.date) || 'Date being confirmed'}</span>
+              <li key={`${m.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                <span className="text-sm font-medium text-[#5a7d8f] sm:w-36 shrink-0">{fmtDate(m.date) || 'To be confirmed'}</span>
+                <span className="text-sm text-[#023047] flex-1">{m.title}</span>
+                <StatusChip status={m.status || (m.date ? '' : 'Date being confirmed')} />
               </li>
             ))}
           </ul>
@@ -154,16 +187,35 @@ export function ProjectStatus({ project }: { project: ClientProject }) {
       <section className="mb-8">
         <h2 className={h2}>Waiting on you</h2>
         {project.waiting_on_you.length === 0 ? (
-          <p className="text-sm text-[#5a7d8f]">Nothing is waiting on you right now.</p>
+          <p className="text-sm text-[#5a7d8f]">
+            {project.waiting_elsewhere
+              ? 'What we need from you is listed in your weekly report.'
+              : 'Nothing is waiting on you right now.'}
+          </p>
         ) : (
-          <ul className={`${card} divide-y divide-[#d4e8f0]`}>
-            {project.waiting_on_you.map((w, i) => (
-              <li key={`${w.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <span className="text-sm text-[#023047]">{w.title}</span>
-                {fmtDate(w.asked_on) && <span className="text-xs text-[#5a7d8f]">Asked {fmtDate(w.asked_on)}</span>}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className={`${card} divide-y divide-[#d4e8f0]`}>
+              {project.waiting_on_you.map((w, i) => {
+                const asked = fmtDate(w.asked_on)
+                const days = daysAgo(w.asked_on, now)
+                return (
+                  <li key={`${w.title}-${i}`} className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1">
+                      <span className="block text-sm font-semibold text-[#023047]">{w.title}</span>
+                      <span className="block text-xs text-[#5a7d8f]">
+                        {w.why}{w.why && asked ? ' ' : ''}
+                        {asked && <>Asked on {asked}{days !== null && days > 1 ? `, ${days} days ago` : ''}.</>}
+                      </span>
+                    </div>
+                    <WaitingButton item={w} />
+                  </li>
+                )
+              })}
+            </ul>
+            {project.waiting_elsewhere && (
+              <p className="mt-3 text-xs text-[#5a7d8f]">Anything else we need from you is in your weekly report.</p>
+            )}
+          </>
         )}
       </section>
 

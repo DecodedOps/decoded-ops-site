@@ -51,6 +51,44 @@ describe('ProjectStatus', () => {
     expect(html).toContain('What happens next')
     expect(html).toContain('Sign off')
   })
+  // Card DecodedOps/decoded-ops-hub#109: faults found when the page was first switched on.
+  it('puts a status beside every date and never shows a milestone that has no title', () => {
+    const html = render({ ...base, milestones: [
+      { date: '2026-11-20', label: '20 Nov 2026', title: 'Catalogue loaded', state: 'done', status: 'Done' },
+      { date: '2026-12-09', label: '9 Dec 2026', title: 'Search ready', state: 'overdue', status: 'Later than planned' },
+      { date: '2026-12-18', label: '18 Dec 2026', title: 'Orders ready for you to test', state: 'upcoming', status: 'Planned' },
+      { date: null, label: 'Date being confirmed', title: 'Sales channels connected', state: 'upcoming', status: 'Date being confirmed' },
+      { date: '2026-12-15', label: 'Internal review', title: '', state: 'upcoming', status: 'Planned' },
+    ] })
+    for (const s of ['Done', 'Later than planned', 'Planned', 'Date being confirmed']) expect(html).toContain(`data-status="${s}"`)
+    expect(html).toContain('To be confirmed')
+    expect(html).not.toContain('Internal review')
+    expect(html).not.toContain('data-status="Made up"')
+  })
+  it('ignores a status word the hub does not define', () => {
+    const html = render({ ...base, milestones: [{ date: '2026-12-20', label: 'x', title: 'First release', state: 'todo', status: 'Overdue, chase Sam' }] })
+    expect(html).not.toContain('chase')
+  })
+  it('shows each waiting item with its reason, when it was asked and a button that does something', () => {
+    const html = renderToStaticMarkup(<ProjectStatus now={new Date('2026-12-11T10:00:00Z')} project={normaliseClientProject({ project: { ...base, waiting_on_you: [
+      { title: 'Confirm the carrier account details', why: 'Needed before despatch labels can be switched on.', asked_on: '2026-12-02', action: 'reply' },
+      { title: 'Send your size chart', why: '', asked_on: '2026-12-07', action: 'upload' },
+      { title: 'Test the order screen', why: 'It takes about two hours.', asked_on: null, action: 'book' },
+      { title: 'Something else', why: '', asked_on: null, action: 'delete-everything' },
+    ] } })!} />)
+    expect(html).toContain('Needed before despatch labels can be switched on. Asked on 2 Dec 2026, 9 days ago.')
+    expect(html).toContain('href="mailto:support@decodedops.co.uk?subject=Confirm%20the%20carrier%20account%20details"')
+    expect(html).toContain('Email the file')
+    expect(html).toContain('Book a time')
+    expect(html).toContain('bookings.cloud.microsoft')
+    expect(html.match(/Reply to Craig/g)).toHaveLength(2)
+    expect(html).not.toContain('delete-everything')
+  })
+  it('points to the weekly report instead of saying nothing is waiting when the hub holds items back', () => {
+    const html = render({ ...base, waiting_on_you: [], waiting_elsewhere: true })
+    expect(html).toContain('What we need from you is listed in your weekly report.')
+    expect(html).not.toContain('Nothing is waiting on you right now.')
+  })
   it('renders the null variant without error text', () => {
     const html = renderToStaticMarkup(<ProjectEmpty />)
     expect(html).toContain('Nothing to show here yet')

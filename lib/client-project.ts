@@ -3,8 +3,10 @@ import { hubFetch } from '@/lib/hub-fetch'
 export type StageState = 'done' | 'now' | 'todo'
 
 export interface ProjectStage { label: string; sub: string; state: StageState }
-export interface ProjectMilestone { date: string | null; label: string; title: string; state: string }
-export interface WaitingItem { title: string; asked_on: string | null }
+export type DateStatus = 'Done' | 'On track' | 'Planned' | 'Later than planned' | 'Date being confirmed' | ''
+export interface ProjectMilestone { date: string | null; label: string; title: string; state: string; status: DateStatus }
+export type WaitingAction = 'reply' | 'upload' | 'book'
+export interface WaitingItem { title: string; why: string; asked_on: string | null; action: WaitingAction }
 export interface AreaDone { name: string; live: boolean }
 export interface AreaWorking { name: string; held: boolean }
 export interface ProjectArea {
@@ -22,12 +24,15 @@ export interface ClientProject {
   summary: { done: number; live: number; working: number; left: number }
   milestones: ProjectMilestone[]
   waiting_on_you: WaitingItem[]
+  /** We are waiting on things the hub has no client wording for yet: point to the weekly report. */
+  waiting_elsewhere: boolean
   areas: ProjectArea[]
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+const DATE_STATUSES: DateStatus[] = ['Done', 'On track', 'Planned', 'Later than planned', 'Date being confirmed']
 const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
 
@@ -64,16 +69,21 @@ export function normaliseClientProject(raw: unknown): ClientProject | null {
       working: num(s.working),
       left: num(s.left),
     },
-    milestones: arr(p.milestones).map(obj).filter(x => str(x.title) || str(x.label)).map(x => ({
+    // A milestone needs a title: the hub sends only titles written for the client.
+    milestones: arr(p.milestones).map(obj).filter(x => str(x.title)).map(x => ({
       date: str(x.date) || null,
       label: str(x.label),
       title: str(x.title),
       state: str(x.state),
+      status: DATE_STATUSES.find(d => d === x.status) ?? '',
     })),
     waiting_on_you: arr(p.waiting_on_you).map(obj).filter(x => str(x.title)).map(x => ({
       title: str(x.title),
+      why: str(x.why),
       asked_on: str(x.asked_on) || null,
+      action: x.action === 'upload' || x.action === 'book' ? x.action : 'reply',
     })),
+    waiting_elsewhere: p.waiting_elsewhere === true,
     areas,
   }
 }
