@@ -23,7 +23,7 @@ export async function POST(
   const docNumber = decodeURIComponent(id);
 
   const body = await request.json();
-  const { name, signature, date } = body;
+  const { name, signature, date, option } = body;
 
   if (!name?.trim() || !signature?.trim()) {
     return NextResponse.json(
@@ -46,7 +46,7 @@ export async function POST(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, signature, date, clientId }),
+        body: JSON.stringify({ name, signature, date, clientId, option }),
       }
     );
 
