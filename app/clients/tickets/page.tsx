@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { hubFetch } from '@/lib/hub-fetch'
-import { EMPTY_TICKETS, WAITING_STAGE, parseTicketList, ticketClientId, ticketCounts, type PortalTicket, type PortalTicketList } from '@/lib/portal-tickets'
+import { EMPTY_TICKETS, WAITING_STAGE, expectedText, finishedText, parseTicketList, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket, type PortalTicketList } from '@/lib/portal-tickets'
 import RaiseTicket from './RaiseTicket'
 
 interface SessionUser {
@@ -30,7 +30,7 @@ function OpenRow({ t }: { t: PortalTicket }) {
   const waiting = t.stage === WAITING_STAGE
   const raised = t.raisedBy && t.raisedOn ? `Raised by ${t.raisedBy} · ${t.raisedOn}` : null
   // A date gets "Expected" in front; words such as "Date to follow" are shown as sent.
-  const when = t.when && /\d/.test(t.when) && !/^expected\b/i.test(t.when) ? `Expected ${t.when}` : t.when
+  const when = expectedText(t.when)
   const detail = waiting && t.need ? t.need : when || null
   return (
     <li className="flex items-start justify-between gap-4 p-4 border-t border-[#d4e8f0] first:border-t-0">
@@ -54,13 +54,10 @@ function DoneRow({ t }: { t: PortalTicket }) {
         <div className="text-xs font-semibold text-[#219EBC]">{t.ref}</div>
         <div className="font-semibold text-[#023047]">{t.title}</div>
       </div>
-      <div className="text-right text-sm text-[#5a7d8f] max-w-[45%]">{t.when || t.stage}</div>
+      <div className="text-right text-sm text-[#5a7d8f] max-w-[45%]">{finishedText(t)}</div>
     </li>
   )
 }
-
-// A busy fortnight can close a hundred tickets; the open view shows the latest few and links to the rest.
-const RECENT_SHOWN = 5
 
 function Summary({ items }: { items: string[] }) {
   if (!items.length) return null
@@ -76,6 +73,8 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
   const loaded = clientId ? await fetchTickets(clientId) : EMPTY_TICKETS
   const loadFailed = loaded === null
   const tickets = loaded ?? EMPTY_TICKETS
+  // A busy fortnight can close a hundred tickets; the open view shows the latest few and links to the rest.
+  const finished = recentlyFinished(tickets)
   const counts = ticketCounts(tickets)
   const hasClosed = Array.isArray(tickets.closed)
   const showClosed = tab === 'closed' && hasClosed
@@ -137,11 +136,11 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
                     <p className="text-[#5a7d8f]">Nothing open. Raise a ticket any time.</p>
                   )}
                 </section>
-                {tickets.recent.length > 0 && (
+                {finished.rows.length > 0 && (
                   <section>
                     <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Recently finished</h2>
-                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.recent.slice(0, RECENT_SHOWN).map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
-                    {tickets.recent.length > RECENT_SHOWN && hasClosed && (
+                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{finished.rows.map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
+                    {finished.more && hasClosed && (
                       <p className="text-sm mt-3">
                         <Link href="/clients/tickets?tab=closed" className="text-[#219EBC] font-medium hover:text-[#023047]">
                           See everything that is closed
