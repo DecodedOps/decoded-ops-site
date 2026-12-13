@@ -16,7 +16,7 @@ function post(body: unknown, key: string | null = KEY) {
   })
 }
 const good = { email: 'Someone@Example.com', name: 'Some One', clientId: 'acme-test' }
-const row = (o = {}) => ({ id: 'u-1', client_id: 'acme-test', is_active: true, last_login: null, password_hash: 'h', ...o })
+const row = (o = {}) => ({ id: 'u-1', client_id: 'acme-test', role: 'client', is_active: true, last_login: null, password_hash: 'h', ...o })
 
 beforeEach(() => {
   query.mockReset()
@@ -73,6 +73,13 @@ describe('/api/portal/users', () => {
     const json = await res.json()
     expect(res.status).toBe(200)
     expect(json.hasSignedIn).toBe(true)
+    expect(json.setPasswordUrl).toBeUndefined()
+  })
+
+  it('exists but is not a client login: no link, ever', async () => {
+    query.mockResolvedValueOnce({ rows: [row({ role: 'admin' })] })
+    const json = await (await POST(post(good))).json()
+    expect(json.status).toBe('exists')
     expect(json.setPasswordUrl).toBeUndefined()
   })
 

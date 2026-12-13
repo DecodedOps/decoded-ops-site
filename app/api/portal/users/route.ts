@@ -18,6 +18,7 @@ type Db = NonNullable<ReturnType<typeof getDb>>
 type UserRow = {
   id: string
   client_id: string
+  role: string
   is_active: boolean
   last_login: string | null
   password_hash: string
@@ -97,7 +98,7 @@ function link(req: NextRequest, user: UserRow) {
   }
 }
 
-const SELECT_USER = `SELECT id, client_id, is_active, last_login, password_hash FROM client_users WHERE email = $1`
+const SELECT_USER = `SELECT id, client_id, role, is_active, last_login, password_hash FROM client_users WHERE email = $1`
 
 export async function GET(req: NextRequest) {
   const blocked = await gate(req)
@@ -150,7 +151,8 @@ export async function POST(req: NextRequest) {
       )
     }
     const hasSignedIn = user.last_login !== null
-    if (hasSignedIn || !user.is_active) {
+    // A link is only ever issued for an active client login that has never signed in.
+    if (hasSignedIn || !user.is_active || user.role !== 'client') {
       return NextResponse.json({ status: 'exists', clientId, hasSignedIn })
     }
     await audit(db, 'set_password_link_issued', email, clientId, ip, {})
@@ -166,7 +168,7 @@ export async function POST(req: NextRequest) {
     `INSERT INTO client_users (email, name, client_id, role, is_active, password_hash)
      VALUES ($1, $2, $3, 'client', true, $4)
      ON CONFLICT (email) DO NOTHING
-     RETURNING id, client_id, is_active, last_login, password_hash`,
+     RETURNING id, client_id, role, is_active, last_login, password_hash`,
     [email, name, clientId, throwaway]
   )
   const user = inserted.rows[0]

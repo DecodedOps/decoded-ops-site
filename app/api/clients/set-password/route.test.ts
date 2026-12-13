@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { makeSetPasswordToken } from '@/lib/portal-invite'
 
-let current = { id: 'u-1', email: 'someone@example.com', client_id: 'acme-test', is_active: true, password_hash: 'old-hash' }
+let current = { id: 'u-1', email: 'someone@example.com', client_id: 'acme-test', role: 'client', is_active: true, password_hash: 'old-hash' }
 const query = vi.fn(async (sql: string, params: unknown[]) => {
   if (sql.includes('SELECT')) return { rows: [{ ...current }] }
   if (sql.includes('UPDATE')) {
@@ -24,7 +24,7 @@ const req = (body: unknown) =>
 
 beforeEach(() => {
   process.env.AUTH_SECRET = 'secret'
-  current = { id: 'u-1', email: 'someone@example.com', client_id: 'acme-test', is_active: true, password_hash: 'old-hash' }
+  current = { id: 'u-1', email: 'someone@example.com', client_id: 'acme-test', role: 'client', is_active: true, password_hash: 'old-hash' }
   query.mockClear()
 })
 
@@ -57,5 +57,16 @@ describe('/api/clients/set-password', () => {
     const bodies = await Promise.all([a, b, c].map((r) => r.json()))
     expect([a.status, b.status, c.status]).toEqual([400, 400, 400])
     expect(new Set(bodies.map((x) => x.error)).size).toBe(1)
+  })
+
+  it('never sets an admin password from a link, and a bad user id is just a bad link', async () => {
+    current.role = 'admin'
+    const { token } = makeSetPasswordToken({ userId: 'u-1', passwordHash: 'old-hash', secret: 'secret', now: new Date() })
+    expect((await POST(req({ token, password: 'a long enough password' }))).status).toBe(400)
+    expect(current.password_hash).toBe('old-hash')
+    current.role = 'client'
+    query.mockRejectedValueOnce(new Error('invalid input syntax for type uuid'))
+    expect((await POST(req({ token, password: 'a long enough password' }))).status).toBe(400)
+    expect(current.password_hash).toBe('old-hash')
   })
 })

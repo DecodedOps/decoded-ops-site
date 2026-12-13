@@ -46,15 +46,19 @@ export async function POST(req: NextRequest) {
   const read = readSetPasswordToken(body?.token)
   if (!read) return badLink()
 
-  const { rows } = await db.query<{
-    id: string
-    email: string
-    client_id: string
-    is_active: boolean
-    password_hash: string
-  }>(`SELECT id, email, client_id, is_active, password_hash FROM client_users WHERE id = $1`, [read.userId])
-  const user = rows[0]
-  if (!user || !user.is_active) return badLink()
+  // Only a client login can use a link: an admin password is never set this way.
+  let user: { id: string; email: string; client_id: string; role: string; is_active: boolean; password_hash: string } | undefined
+  try {
+    const { rows } = await db.query<NonNullable<typeof user>>(
+      `SELECT id, email, client_id, role, is_active, password_hash FROM client_users WHERE id = $1`,
+      [read.userId]
+    )
+    user = rows[0]
+  } catch {
+    // A user id that is not a valid id for the table is just a bad link.
+    return badLink()
+  }
+  if (!user || !user.is_active || user.role !== 'client') return badLink()
 
   const verdict = verifySetPasswordToken({
     token: body.token as string,
