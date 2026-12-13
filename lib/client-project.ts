@@ -88,15 +88,25 @@ export function normaliseClientProject(raw: unknown): ClientProject | null {
   }
 }
 
-/** Server-only. The clientId must come from the session. Any failure reads as "no project". */
-export async function fetchClientProject(clientId: string): Promise<ClientProject | null> {
+/**
+ * Server-only. The clientId must come from the session.
+ * `failed` is true when the hub could not be reached or answered badly; a null project with
+ * `failed: false` means there is genuinely no project.
+ */
+export async function loadClientProject(clientId: string): Promise<{ project: ClientProject | null; failed: boolean }> {
   const hubUrl = process.env.HUB_API_URL
-  if (!hubUrl || !clientId) return null
+  if (!hubUrl) return { project: null, failed: true }
+  if (!clientId) return { project: null, failed: false }
   try {
     const res = await hubFetch(`${hubUrl}/api/public/client-project?clientId=${encodeURIComponent(clientId)}`, { cache: 'no-store' })
-    if (!res.ok) return null
-    return normaliseClientProject(await res.json())
+    if (!res.ok) return { project: null, failed: true }
+    return { project: normaliseClientProject(await res.json()), failed: false }
   } catch {
-    return null
+    return { project: null, failed: true }
   }
+}
+
+/** Any failure reads as "no project". Use loadClientProject when the page must tell the two apart. */
+export async function fetchClientProject(clientId: string): Promise<ClientProject | null> {
+  return (await loadClientProject(clientId)).project
 }

@@ -2,7 +2,7 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { fetchClientProject } from '@/lib/client-project'
+import { loadClientProject } from '@/lib/client-project'
 import { ProjectEmpty, ProjectStatus } from '@/components/portal/ProjectStatus'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +15,7 @@ export default async function ClientProjectPage() {
   const clientId = (session.user as { clientId?: string }).clientId
   if (!clientId) redirect('/clients/dashboard')
 
-  const project = await fetchClientProject(clientId)
+  const { project, failed } = await loadClientProject(clientId)
 
   return (
     <main className="min-h-screen bg-[#F8F9FA]">
@@ -26,7 +26,14 @@ export default async function ClientProjectPage() {
         {project ? <ProjectStatus project={project} /> : (
           <>
             <h1 className="text-3xl font-bold text-[#023047] mb-6">Your project</h1>
-            <ProjectEmpty />
+            {failed ? (
+              <div role="status" className="p-5 rounded-xl border border-[#d4e8f0] bg-white text-[#023047]">
+                <p className="font-semibold mb-1">We could not load your project just now.</p>
+                <p className="text-sm text-[#5a7d8f]">
+                  Nothing is lost. Please refresh in a minute, or email support@decodedops.co.uk.
+                </p>
+              </div>
+            ) : <ProjectEmpty />}
           </>
         )}
       </div>
