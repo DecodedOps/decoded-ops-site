@@ -12,15 +12,17 @@ interface SessionUser {
   clientId?: string
 }
 
-async function fetchTickets(clientId: string): Promise<PortalTicketList> {
+// null = the hub could not be read (down, busy or refusing). The page says so: an empty list would
+// tell a client with open tickets that they have none.
+async function fetchTickets(clientId: string): Promise<PortalTicketList | null> {
   const hubUrl = process.env.HUB_API_URL
-  if (!hubUrl) return EMPTY_TICKETS
+  if (!hubUrl) return null
   try {
     const res = await hubFetch(`${hubUrl}/api/public/client-tickets?clientId=${encodeURIComponent(clientId)}`, { cache: 'no-store' })
-    if (!res.ok) return EMPTY_TICKETS
+    if (!res.ok) return null
     return parseTicketList(await res.json())
   } catch {
-    return EMPTY_TICKETS
+    return null
   }
 }
 
@@ -71,7 +73,9 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const clientId = ticketClientId(user.clientId)
-  const tickets = clientId ? await fetchTickets(clientId) : EMPTY_TICKETS
+  const loaded = clientId ? await fetchTickets(clientId) : EMPTY_TICKETS
+  const loadFailed = loaded === null
+  const tickets = loaded ?? EMPTY_TICKETS
   const counts = ticketCounts(tickets)
   const hasClosed = Array.isArray(tickets.closed)
   const showClosed = tab === 'closed' && hasClosed
@@ -99,6 +103,13 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
 
         {!clientId ? (
           <p className="text-[#5a7d8f]">Tickets show here for client accounts.</p>
+        ) : loadFailed ? (
+          <div role="status" className="p-5 rounded-xl border border-[#d4e8f0] bg-white text-[#023047]">
+            <p className="font-semibold mb-1">We could not load your tickets just now.</p>
+            <p className="text-sm text-[#5a7d8f]">
+              Nothing is lost. Please refresh in a minute, or email support@decodedops.co.uk. You can still raise a ticket.
+            </p>
+          </div>
         ) : (
           <>
             <Summary items={summary} />
