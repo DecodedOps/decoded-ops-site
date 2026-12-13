@@ -3,24 +3,13 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { SignOutButton } from '@/components/SignOutButton'
 import { FileText, ArrowRight, FileSpreadsheet, FileBarChart, LifeBuoy } from 'lucide-react'
-import { hubFetch } from '@/lib/hub-fetch'
+import { loadHubDocs } from '@/lib/client-docs'
 
 interface SessionUser {
   name?: string | null
   email?: string | null
   image?: string | null
   clientId?: string
-}
-
-interface HubDoc {
-  id: string
-  doc_type: string
-  doc_number: string
-  title: string
-  description: string | null
-  html_content: string | null
-  created_at: string
-  updated_at: string
 }
 
 const clientNames: Record<string, string> = {
@@ -67,31 +56,6 @@ function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-const ALL_CLIENT_IDS = ['tacklebag', 'cobra-workwear', 'hanicks', 'cwear', 'scotshirts', 'key-supplies', 'david-sharp', 'duncan-stewart-textiles']
-
-async function fetchHubDocs(clientId: string): Promise<HubDoc[]> {
-  const hubUrl = process.env.HUB_API_URL
-  if (!hubUrl) return []
-  const ids = clientId === 'admin' ? ALL_CLIENT_IDS : [clientId]
-  try {
-    const results = await Promise.all(
-      ids.map(id =>
-        hubFetch(`${hubUrl}/api/public/client-docs?clientId=${id}`, { cache: 'no-store' })
-          .then(r => {
-            if (!r.ok) { console.error(`[hub] ${r.status} fetching docs for ${id}`); return []; }
-            return r.json();
-          })
-          .catch(() => [])
-      )
-    )
-    return results.flat().sort((a: HubDoc, b: HubDoc) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    )
-  } catch {
-    return []
-  }
-}
-
 export default async function ClientDashboardPage() {
   const session = await auth()
   if (!session?.user) redirect('/clients/login')
@@ -101,7 +65,7 @@ export default async function ClientDashboardPage() {
   const clientName = clientNames[clientId] || clientId
   const isAdmin = clientId === 'admin'
 
-  const hubDocs = await fetchHubDocs(clientId)
+  const { docs: hubDocs, failed: docsFailed } = await loadHubDocs(clientId)
 
   return (
     <main className="min-h-screen bg-[#F8F9FA]">
@@ -171,6 +135,13 @@ export default async function ClientDashboardPage() {
         </div>
 
         {/* Published documents from Hub */}
+        {docsFailed && (
+          <p role="status" className="mb-6 text-sm text-[#5a7d8f]">
+            {hubDocs.length === 0
+              ? 'We could not load your documents just now. Nothing is lost. Please refresh in a minute.'
+              : 'Some documents could not be loaded just now. Please refresh in a minute.'}
+          </p>
+        )}
         {hubDocs.length > 0 && (
           <div className="mb-10">
             <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-4">
