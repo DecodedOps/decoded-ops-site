@@ -22,6 +22,8 @@ interface HubDoc {
   client_signature?: string
   client_signed_date?: string
   signable?: boolean
+  options?: { key: string; label: string }[]
+  selected_option?: string
 }
 
 const ALL_CLIENT_IDS = ['tacklebag', 'cobra-workwear', 'hanicks', 'cwear', 'scotshirts', 'key-supplies', 'david-sharp', 'duncan-stewart-textiles']
@@ -196,11 +198,21 @@ export default async function DocumentViewPage({ params }: { params: Promise<{ i
                   {doc.client_signed_date && (
                     <> on {formatDate(doc.client_signed_date)}</>
                   )}
+                  {doc.selected_option && (
+                    <>
+                      {' '}
+                      &middot; Option:{' '}
+                      <strong>
+                        {doc.options?.find((o) => o.key === doc.selected_option)?.label ??
+                          doc.selected_option}
+                      </strong>
+                    </>
+                  )}
                 </span>
               </div>
             </div>
           ) : (
-            <SignPanel docNumber={decoded} clientName={clientName} />
+            <SignPanel docNumber={decoded} clientName={clientName} options={doc.options} />
           )}
         </>
       )}

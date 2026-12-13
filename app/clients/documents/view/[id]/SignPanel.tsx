@@ -5,6 +5,7 @@ import { useState } from "react";
 interface SignPanelProps {
   docNumber: string;
   clientName?: string;
+  options?: { key: string; label: string }[];
 }
 
 function CheckIcon() {
@@ -26,11 +27,12 @@ function CheckIcon() {
   );
 }
 
-export function SignPanel({ docNumber, clientName }: SignPanelProps) {
+export function SignPanel({ docNumber, clientName, options }: SignPanelProps) {
   const [name, setName] = useState(clientName ?? "");
   const [date] = useState(new Date().toISOString().slice(0, 10));
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [option, setOption] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +40,11 @@ export function SignPanel({ docNumber, clientName }: SignPanelProps) {
     setError(null);
     if (!name.trim()) {
       setError("Please enter your full name.");
+      return;
+    }
+    const hasOptions = !!options && options.length > 0;
+    if (hasOptions && !option) {
+      setError("Please choose which option you are accepting.");
       return;
     }
     if (!agreed) {
@@ -50,7 +57,7 @@ export function SignPanel({ docNumber, clientName }: SignPanelProps) {
       const res = await fetch(`/api/clients/documents/${encodeURIComponent(docNumber)}/sign`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: trimmed, signature: trimmed, date }),
+        body: JSON.stringify({ name: trimmed, signature: trimmed, date, ...(hasOptions ? { option } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to sign");
@@ -82,6 +89,11 @@ export function SignPanel({ docNumber, clientName }: SignPanelProps) {
           <span>
             Signed by <strong>{name.trim()}</strong>
             {date && <> on {date}</>}
+            {option && (
+              <>
+                {" "}&middot; Option: <strong>{options?.find((o) => o.key === option)?.label ?? option}</strong>
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -118,6 +130,47 @@ export function SignPanel({ docNumber, clientName }: SignPanelProps) {
             Confirm you have read and agree to this document.
           </p>
         </div>
+
+        {options && options.length > 0 && (
+          <fieldset
+            style={{
+              flexBasis: "100%",
+              border: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 16,
+            }}
+          >
+            <legend style={{ fontSize: 12, color: "#5a7d8f", padding: 0, marginBottom: 6 }}>
+              Which option are you accepting?
+            </legend>
+            {options.map((o) => (
+              <label
+                key={o.key}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: 13,
+                  color: "#023047",
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="radio"
+                  name="sign-option"
+                  value={o.key}
+                  checked={option === o.key}
+                  onChange={() => setOption(o.key)}
+                  style={{ accentColor: "#219EBC" }}
+                />
+                {o.label}
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         <div
           style={{
