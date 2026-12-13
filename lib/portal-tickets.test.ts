@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkRaise, raiseFailure, ticketClientId } from './portal-tickets'
+import { checkRaise, checkScreenshot, parseTicketList, raiseFailure, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
 
 describe('portal tickets', () => {
   it('only a client account can see or raise tickets', () => {
@@ -11,7 +11,7 @@ describe('portal tickets', () => {
   })
 
   it('a raise needs a title and details, trimmed', () => {
-    expect(checkRaise({ title: '  Banner wrong ', details: ' Shows last season. ' })).toEqual({ ok: true, title: 'Banner wrong', details: 'Shows last season.' })
+    expect(checkRaise({ title: '  Banner wrong ', details: ' Shows last season. ' })).toEqual({ ok: true, title: 'Banner wrong', details: 'Shows last season.', urgency: 'this-week' })
     expect(checkRaise({ title: '', details: 'x' }).ok).toBe(false)
     expect(checkRaise({ title: 'x', details: '' }).ok).toBe(false)
     expect(checkRaise({ title: 'x'.repeat(141), details: 'y' }).ok).toBe(false)
@@ -25,5 +25,42 @@ describe('portal tickets', () => {
     for (const s of [500, 502, 503, 401]) {
       expect(raiseFailure(s, 'boom')).toEqual({ status: 502, error: expect.stringContaining('could not reach the support desk') })
     }
+  })
+
+  it('urgency defaults to this week and must be one of the three', () => {
+    expect(checkRaise({ title: 'a', details: 'b', urgency: 'stopping-us' })).toMatchObject({ ok: true, urgency: 'stopping-us' })
+    expect(checkRaise({ title: 'a', details: 'b', urgency: 'can-wait' })).toMatchObject({ ok: true, urgency: 'can-wait' })
+    expect(checkRaise({ title: 'a', details: 'b', urgency: '' })).toMatchObject({ ok: true, urgency: 'this-week' })
+    expect(checkRaise({ title: 'a', details: 'b', urgency: 'now' }).ok).toBe(false)
+  })
+
+  it('screenshots: images only, 5 MB at most', () => {
+    expect(checkScreenshot({ type: 'image/png', size: 1000 })).toBeNull()
+    expect(checkScreenshot({ type: 'image/gif', size: 5 * 1024 * 1024 })).toBeNull()
+    expect(checkScreenshot({ type: 'image/png', size: 5 * 1024 * 1024 + 1 })).toContain('5 MB')
+    expect(checkScreenshot({ type: 'application/pdf', size: 10 })).toContain('png')
+  })
+
+  const t = (stage: string, open = true): PortalTicket => ({ ref: 'SUP-1', title: 'x', stage, when: '', open })
+
+  it('counts come from the hub when sent', () => {
+    const c = ticketCounts({ open: [t('New')], recent: [], counts: { open: 3, closed: 24, withUs: 2, waitingOnYou: 1, fixed30: 6 } })
+    expect(c).toEqual({ open: 3, closed: 24, withUs: 2, waitingOnYou: 1, fixed30: 6 })
+  })
+
+  it('counts are worked out from the lists when the hub sent none', () => {
+    const c = ticketCounts({ open: [t('Waiting on you'), t('Being worked on'), t('Planned')], recent: [t('Fixed', false), t('Fixed', false)] })
+    expect(c).toEqual({ open: 3, withUs: 2, waitingOnYou: 1, fixed30: 2, closed: undefined })
+  })
+
+  it('closed falls back to the closed list length, and a bad count is ignored', () => {
+    const c = ticketCounts({ open: [], recent: [], closed: [t('Closed', false)], counts: { open: -1, waitingOnYou: Number.NaN } })
+    expect(c).toMatchObject({ open: 0, waitingOnYou: 0, withUs: 0, closed: 1 })
+  })
+
+  it('parses a hub answer with missing fields', () => {
+    expect(parseTicketList(null)).toEqual({ open: [], recent: [] })
+    expect(parseTicketList({ open: 'no', recent: [t('x')] })).toEqual({ open: [], recent: [t('x')] })
+    expect(parseTicketList({ open: [], recent: [], closed: [] }).closed).toEqual([])
   })
 })

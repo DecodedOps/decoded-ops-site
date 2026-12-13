@@ -1,7 +1,7 @@
 import { auth } from '@/auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { hubFetch } from '@/lib/hub-fetch'
-import { checkRaise, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
+import { checkRaise, checkScreenshot, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
 
 interface SessionUser {
   name?: string | null
@@ -25,23 +25,54 @@ export async function POST(req: NextRequest) {
   const hubUrl = process.env.HUB_API_URL
   if (!hubUrl) return NextResponse.json({ error: 'Hub not configured' }, { status: 503 })
 
-  const checked = checkRaise(await req.json().catch(() => ({})))
+  // JSON, or multipart when the browser sent a screenshot.
+  let input: Record<string, unknown> = {}
+  let file: File | null = null
+  if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
+    const form = await req.formData().catch(() => null)
+    if (form) {
+      input = { title: form.get('title'), details: form.get('details'), urgency: form.get('urgency') }
+      const f = form.get('file')
+      if (f instanceof File && f.size > 0) file = f
+    }
+  } else {
+    input = await req.json().catch(() => ({}))
+  }
+  const checked = checkRaise(input)
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
+  if (file) {
+    const problem = checkScreenshot(file)
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+  }
+
+  const fields = {
+    clientId,
+    reporter_name: String(user.name || user.email),
+    reporter_email: String(user.email),
+    title: checked.title,
+    details: checked.details,
+    urgency: checked.urgency,
+  }
 
   let res: Response
   try {
-    res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        clientId,
-        reporter_name: user.name || user.email,
-        reporter_email: user.email,
-        title: checked.title,
-        details: checked.details,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    })
+    if (file) {
+      const body = new FormData()
+      for (const [k, v] of Object.entries(fields)) body.append(k, v)
+      body.append('file', file, file.name)
+      res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
+        method: 'POST',
+        body,
+        signal: AbortSignal.timeout(60_000),
+      })
+    } else {
+      res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+        signal: AbortSignal.timeout(15_000),
+      })
+    }
   } catch {
     const f = raiseFailure(502)
     return NextResponse.json({ error: f.error }, { status: f.status })
@@ -51,5 +82,8 @@ export async function POST(req: NextRequest) {
     const f = raiseFailure(res.status, data?.error)
     return NextResponse.json({ error: f.error }, { status: f.status })
   }
-  return NextResponse.json({ ref: data.ref }, { status: 201 })
+  return NextResponse.json(
+    data.attachment === 'failed' ? { ref: data.ref, attachment: 'failed' } : { ref: data.ref },
+    { status: 201 },
+  )
 }
