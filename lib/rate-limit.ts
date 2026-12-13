@@ -40,3 +40,23 @@ export const toolCaptureRatelimit = () => {
     prefix: 'tool-capture',
   })
 }
+
+export const portalUsersRatelimit = () => {
+  const redis = getRedis()
+  if (!redis) return null
+  return new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(30, '10 m'),
+    prefix: 'portal-users',
+  })
+}
+
+export const setPasswordRatelimit = () => {
+  const redis = getRedis()
+  if (!redis) return null
+  return new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, '15 m'),
+    prefix: 'set-password',
+  })
+}

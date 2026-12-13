@@ -10,6 +10,7 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get('callbackUrl') || '/clients/dashboard'
   const { status } = useSession()
+  const passwordJustSet = searchParams.get('passwordSet') === '1'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -83,6 +84,12 @@ function LoginForm() {
           <h1 className="text-2xl font-bold text-[#023047] mb-2">Client Portal</h1>
           <p className="text-sm text-[#5a7d8f]">Sign in to access your documents and proposals.</p>
         </div>
+
+        {passwordJustSet && (
+          <div className="mb-5 text-sm rounded-lg px-4 py-2.5 text-[#023047] bg-[#e8f4f8] border border-[#d4e8f0]">
+            Password set. Sign in below.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
