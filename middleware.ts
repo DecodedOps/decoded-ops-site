@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth'
 import { authConfig } from '@/auth.config'
 import { NextResponse } from 'next/server'
+import { isPublicClientPath } from '@/lib/portal-paths'
 
 // Edge-safe auth instance — must NOT import from '@/auth' (it pulls in `pg`,
 // a native Node module that cannot load on the Edge runtime).
@@ -39,7 +40,7 @@ export default auth((req) => {
   }
 
   // Not logged in and visiting a protected client route → login
-  if (!isLoggedIn && nextUrl.pathname.startsWith('/clients') && nextUrl.pathname !== '/clients/login') {
+  if (!isLoggedIn && nextUrl.pathname.startsWith('/clients') && !isPublicClientPath(nextUrl.pathname)) {
     const loginUrl = new URL('/clients/login', nextUrl.origin)
     loginUrl.searchParams.set('callbackUrl', nextUrl.pathname)
     return Response.redirect(loginUrl)
