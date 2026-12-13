@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { hubFetch } from '@/lib/hub-fetch'
-import { EMPTY_TICKETS, ticketClientId, type PortalTicket, type PortalTicketList } from '@/lib/portal-tickets'
+import { EMPTY_TICKETS, WAITING_STAGE, parseTicketList, ticketClientId, ticketCounts, type PortalTicket, type PortalTicketList } from '@/lib/portal-tickets'
 import RaiseTicket from './RaiseTicket'
 
 interface SessionUser {
@@ -18,33 +18,67 @@ async function fetchTickets(clientId: string): Promise<PortalTicketList> {
   try {
     const res = await hubFetch(`${hubUrl}/api/public/client-tickets?clientId=${encodeURIComponent(clientId)}`, { cache: 'no-store' })
     if (!res.ok) return EMPTY_TICKETS
-    const data = await res.json()
-    return { open: data.open || [], recent: data.recent || [] }
+    return parseTicketList(await res.json())
   } catch {
     return EMPTY_TICKETS
   }
 }
 
-function TicketRow({ t }: { t: PortalTicket }) {
-  const waiting = t.stage === 'Waiting on you'
+function OpenRow({ t }: { t: PortalTicket }) {
+  const waiting = t.stage === WAITING_STAGE
+  const raised = t.raisedBy && t.raisedOn ? `Raised by ${t.raisedBy} · ${t.raisedOn}` : null
+  // A date gets "Expected" in front; words such as "Date to follow" are shown as sent.
+  const when = t.when && /\d/.test(t.when) && !/^expected\b/i.test(t.when) ? `Expected ${t.when}` : t.when
+  const detail = waiting && t.need ? t.need : when || null
   return (
     <li className="flex items-start justify-between gap-4 p-4 border-t border-[#d4e8f0] first:border-t-0">
       <div className="min-w-0">
         <div className="text-xs font-semibold text-[#219EBC]">{t.ref}</div>
         <div className="font-semibold text-[#023047]">{t.title}</div>
-        <div className={`text-sm ${waiting ? 'text-[#b07800] font-medium' : 'text-[#5a7d8f]'}`}>{t.stage}</div>
+        {raised && <div className="text-sm text-[#5a7d8f]">{raised}</div>}
       </div>
-      <div className="text-right text-sm text-[#023047] whitespace-nowrap">{t.when}</div>
+      <div className="text-right text-sm max-w-[45%]">
+        <div className={waiting ? 'text-[#b07800] font-semibold' : 'text-[#023047] font-medium'}>{t.stage}</div>
+        {detail && <div className="text-[#5a7d8f]">{detail}</div>}
+      </div>
     </li>
   )
 }
 
-export default async function ClientTicketsPage() {
+function DoneRow({ t }: { t: PortalTicket }) {
+  return (
+    <li className="flex items-start justify-between gap-4 p-4 border-t border-[#d4e8f0] first:border-t-0">
+      <div className="min-w-0">
+        <div className="text-xs font-semibold text-[#219EBC]">{t.ref}</div>
+        <div className="font-semibold text-[#023047]">{t.title}</div>
+      </div>
+      <div className="text-right text-sm text-[#5a7d8f] max-w-[45%]">{t.when || t.stage}</div>
+    </li>
+  )
+}
+
+function Summary({ items }: { items: string[] }) {
+  if (!items.length) return null
+  return <p className="text-sm text-[#5a7d8f] mb-6">{items.join(' · ')}</p>
+}
+
+export default async function ClientTicketsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams
   const session = await auth()
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const clientId = ticketClientId(user.clientId)
   const tickets = clientId ? await fetchTickets(clientId) : EMPTY_TICKETS
+  const counts = ticketCounts(tickets)
+  const hasClosed = Array.isArray(tickets.closed)
+  const showClosed = tab === 'closed' && hasClosed
+  const summary = [
+    `${counts.withUs} with us`,
+    `${counts.waitingOnYou} waiting on you`,
+    ...(tickets.counts?.fixed30 !== undefined || tickets.recent.length ? [`${counts.fixed30} fixed in the last 30 days`] : []),
+  ]
+  const tabClass = (on: boolean) =>
+    `px-4 py-2 text-sm font-semibold border-b-2 -mb-px ${on ? 'border-[#219EBC] text-[#023047]' : 'border-transparent text-[#5a7d8f] hover:text-[#023047]'}`
 
   return (
     <main className="min-h-screen bg-[#F8F9FA]">
@@ -55,7 +89,7 @@ export default async function ClientTicketsPage() {
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-[#023047] mb-2">Your tickets</h1>
-            <p className="text-[#5a7d8f]">Everything you have asked us for, where it stands, and when to expect it.</p>
+            <p className="text-[#5a7d8f]">Everything you or your team have asked us for, and where each one is.</p>
           </div>
           {clientId ? <RaiseTicket /> : null}
         </div>
@@ -64,19 +98,38 @@ export default async function ClientTicketsPage() {
           <p className="text-[#5a7d8f]">Tickets show here for client accounts.</p>
         ) : (
           <>
-            <section className="mb-10">
-              <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Open ({tickets.open.length})</h2>
-              {tickets.open.length ? (
-                <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.open.map((t) => <TicketRow key={t.ref} t={t} />)}</ul>
+            <Summary items={summary} />
+            {hasClosed && (
+              <nav aria-label="Ticket lists" className="flex gap-2 border-b border-[#d4e8f0] mb-6">
+                <Link href="/clients/tickets" aria-current={!showClosed ? 'page' : undefined} className={tabClass(!showClosed)}>Open {counts.open}</Link>
+                <Link href="/clients/tickets?tab=closed" aria-current={showClosed ? 'page' : undefined} className={tabClass(showClosed)}>
+                  Closed{counts.closed !== undefined ? ` ${counts.closed}` : ''}
+                </Link>
+              </nav>
+            )}
+            {showClosed ? (
+              tickets.closed!.length ? (
+                <ul className="bg-white border border-[#d4e8f0] rounded-xl mb-10">{tickets.closed!.map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
               ) : (
-                <p className="text-[#5a7d8f]">Nothing open. Raise a ticket any time.</p>
-              )}
-            </section>
-            {tickets.recent.length > 0 && (
-              <section>
-                <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Fixed recently</h2>
-                <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.recent.map((t) => <TicketRow key={t.ref} t={t} />)}</ul>
-              </section>
+                <p className="text-[#5a7d8f]">Nothing closed yet.</p>
+              )
+            ) : (
+              <>
+                <section className="mb-10">
+                  {!hasClosed && <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Open ({counts.open})</h2>}
+                  {tickets.open.length ? (
+                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.open.map((t) => <OpenRow key={t.ref} t={t} />)}</ul>
+                  ) : (
+                    <p className="text-[#5a7d8f]">Nothing open. Raise a ticket any time.</p>
+                  )}
+                </section>
+                {tickets.recent.length > 0 && (
+                  <section>
+                    <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Recently finished</h2>
+                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.recent.map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
+                  </section>
+                )}
+              </>
             )}
             <p className="text-xs text-[#5a7d8f] mt-8">
               Expected dates are when we plan to have each one ready for you to check. They move if the work ahead of them moves.
