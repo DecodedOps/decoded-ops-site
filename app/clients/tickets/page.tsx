@@ -57,6 +57,9 @@ function DoneRow({ t }: { t: PortalTicket }) {
   )
 }
 
+// A busy fortnight can close a hundred tickets; the open view shows the latest few and links to the rest.
+const RECENT_SHOWN = 5
+
 function Summary({ items }: { items: string[] }) {
   if (!items.length) return null
   return <p className="text-sm text-[#5a7d8f] mb-6">{items.join(' · ')}</p>
@@ -126,7 +129,14 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
                 {tickets.recent.length > 0 && (
                   <section>
                     <h2 className="text-sm font-semibold text-[#5a7d8f] uppercase tracking-wider mb-3">Recently finished</h2>
-                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.recent.map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
+                    <ul className="bg-white border border-[#d4e8f0] rounded-xl">{tickets.recent.slice(0, RECENT_SHOWN).map((t) => <DoneRow key={t.ref} t={t} />)}</ul>
+                    {tickets.recent.length > RECENT_SHOWN && hasClosed && (
+                      <p className="text-sm mt-3">
+                        <Link href="/clients/tickets?tab=closed" className="text-[#219EBC] font-medium hover:text-[#023047]">
+                          See everything that is closed
+                        </Link>
+                      </p>
+                    )}
                   </section>
                 )}
               </>
