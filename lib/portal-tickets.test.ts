@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkRaise, checkScreenshot, parseTicketList, raiseFailure, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
+import { checkRaise, checkScreenshot, expectedText, finishedText, parseTicketList, raiseFailure, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
 
 describe('portal tickets', () => {
   it('only a client account can see or raise tickets', () => {
@@ -62,5 +62,37 @@ describe('portal tickets', () => {
     expect(parseTicketList(null)).toEqual({ open: [], recent: [] })
     expect(parseTicketList({ open: 'no', recent: [t('x')] })).toEqual({ open: [], recent: [t('x')] })
     expect(parseTicketList({ open: [], recent: [], closed: [] }).closed).toEqual([])
+  })
+})
+
+describe('portal ticket wording', () => {
+  const row = (ref: string, stage: string, when: string): PortalTicket => ({ ref, title: 't', stage, when, open: false })
+
+  it('words the expected date once', () => {
+    expect(expectedText('Fri 4 Dec expected')).toBe('Expected Fri 4 Dec')
+    expect(expectedText('Date to follow expected')).toBe('Date to follow')
+    expect(expectedText('Today, 13 Dec')).toBe('Expected today, 13 Dec')
+    expect(expectedText('Expected 4 Dec')).toBe('Expected 4 Dec')
+    expect(expectedText('Your answer we need')).toBe('Your answer we need')
+    expect(expectedText(undefined)).toBe('')
+  })
+
+  it('words a finished ticket with its stage and date', () => {
+    expect(finishedText(row('SUP-1', 'Fixed and live', '27 Nov'))).toBe('Fixed and live 27 Nov')
+    expect(finishedText(row('SUP-2', 'Closed', '19 Nov'))).toBe('Closed 19 Nov')
+    expect(finishedText(row('SUP-3', 'Fixed', 'Closed 6 Dec'))).toBe('Closed 6 Dec')
+    expect(finishedText(row('SUP-4', 'Fixed', ''))).toBe('Fixed')
+  })
+
+  it('shows the newest finished tickets first and says when there are more', () => {
+    const closed = [1, 2, 3, 4, 5, 6, 7].map((n) => row(`SUP-${n}`, 'Closed', `${n} Dec`))
+    const recent = [...closed].reverse()
+    const got = recentlyFinished({ open: [], recent, closed })
+    expect(got.rows.map((r) => r.ref)).toEqual(['SUP-1', 'SUP-2', 'SUP-3', 'SUP-4', 'SUP-5'])
+    expect(got.more).toBe(true)
+    // An older hub sends no closed list: fall back to what it did send.
+    const old = recentlyFinished({ open: [], recent: recent.slice(0, 2) })
+    expect(old.rows).toHaveLength(2)
+    expect(old.more).toBe(false)
   })
 })
