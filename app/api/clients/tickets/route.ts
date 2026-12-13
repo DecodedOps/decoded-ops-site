@@ -1,7 +1,7 @@
 import { auth } from '@/auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { hubFetch } from '@/lib/hub-fetch'
-import { checkRaise, ticketClientId } from '@/lib/portal-tickets'
+import { checkRaise, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
 
 interface SessionUser {
   name?: string | null
@@ -28,18 +28,28 @@ export async function POST(req: NextRequest) {
   const checked = checkRaise(await req.json().catch(() => ({})))
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
 
-  const res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      clientId,
-      reporter_name: user.name || user.email,
-      reporter_email: user.email,
-      title: checked.title,
-      details: checked.details,
-    }),
-  })
+  let res: Response
+  try {
+    res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientId,
+        reporter_name: user.name || user.email,
+        reporter_email: user.email,
+        title: checked.title,
+        details: checked.details,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    })
+  } catch {
+    const f = raiseFailure(502)
+    return NextResponse.json({ error: f.error }, { status: f.status })
+  }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) return NextResponse.json({ error: data.error || 'The ticket could not be raised.' }, { status: 502 })
+  if (!res.ok) {
+    const f = raiseFailure(res.status, data?.error)
+    return NextResponse.json({ error: f.error }, { status: f.status })
+  }
   return NextResponse.json({ ref: data.ref }, { status: 201 })
 }

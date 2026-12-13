@@ -36,3 +36,18 @@ export function ticketClientId(clientId: string | undefined | null): string | nu
   if (!clientId || clientId === 'admin' || clientId === 'client') return null
   return /^[a-z0-9-]{1,80}$/.test(clientId) ? clientId : null
 }
+
+export const SUPPORT_EMAIL = 'support@decodedops.co.uk'
+
+/** What the portal tells the user when the hub refuses or fails a raise. */
+export function raiseFailure(status: number, hubError?: unknown): { status: number; error: string } {
+  if (status === 404) {
+    return { status: 403, error: `This login is not linked to a company yet, so it cannot raise tickets. Email ${SUPPORT_EMAIL} and we will sort it.` }
+  }
+  if (status === 429) return { status: 429, error: 'Too many requests. Please wait a minute and try again.' }
+  if (status === 400) {
+    const text = typeof hubError === 'string' && hubError.trim() ? hubError.trim() : 'The ticket could not be raised. Please check it and try again.'
+    return { status: 400, error: text }
+  }
+  return { status: 502, error: `We could not reach the support desk. Please try again, or email ${SUPPORT_EMAIL}.` }
+}
