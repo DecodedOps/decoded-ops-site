@@ -117,3 +117,28 @@ export function raiseFailure(status: number, hubError?: unknown): { status: numb
   }
   return { status: 502, error: `We could not reach the support desk. Please try again, or email ${SUPPORT_EMAIL}.` }
 }
+
+/** The hub's date text for an open ticket, as the portal words it: "Expected Fri 4 Dec", or words such as "Date to follow" as sent. */
+export function expectedText(when: string | undefined | null): string {
+  const text = (when ?? '').replace(/\s+expected$/i, '').trim()
+  if (!text) return ''
+  if (/^expected\b/i.test(text)) return text
+  return /\d/.test(text) ? `Expected ${text.replace(/^Today/, 'today')}` : text
+}
+
+/** A finished ticket's right-hand text: "Fixed and live 27 Nov", "Closed 19 Nov". */
+export function finishedText(t: { stage: string; when: string }): string {
+  const when = (t.when ?? '').trim()
+  if (!when) return t.stage
+  // The hub's older list already words it ("Closed 6 Dec", "Live 3 Dec").
+  if (/^[A-Za-z]/.test(when) && /\d/.test(when) && !/^\d/.test(when) && !/^(mon|tue|wed|thu|fri|sat|sun)\b/i.test(when)) return when
+  return `${t.stage} ${when}`
+}
+
+/** The latest few finished tickets for the open view, newest first, and whether there are more. */
+export function recentlyFinished(list: PortalTicketList, shown = 5): { rows: PortalTicket[]; more: boolean } {
+  // `closed` is newest first; the older `recent` list has no promised order, so it is only the fallback.
+  const source = Array.isArray(list.closed) ? list.closed : list.recent
+  return { rows: source.slice(0, shown), more: source.length > shown }
+}
+
