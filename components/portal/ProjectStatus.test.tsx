@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ProjectEmpty, ProjectStatus } from './ProjectStatus'
-import { fetchClientProject, normaliseClientProject } from '@/lib/client-project'
+import { fetchClientProject, loadClientProject, normaliseClientProject } from '@/lib/client-project'
 
 const base = {
   name: 'Order system', client_name: 'Sample', updated_at: '2026-12-10T09:00:00Z',
@@ -73,5 +73,38 @@ describe('fetchClientProject', () => {
     expect(await fetchClientProject('a')).toBeNull()
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')))
     expect(await fetchClientProject('a')).toBeNull()
+  })
+})
+
+describe('loadClientProject', () => {
+  it('ok with a project', async () => {
+    vi.stubEnv('HUB_API_URL', 'http://hub.test')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ project: base }) }))
+    const r = await loadClientProject('a')
+    expect(r.failed).toBe(false)
+    expect(r.project?.areas).toHaveLength(1)
+  })
+  it('ok with no project is not a failure', async () => {
+    vi.stubEnv('HUB_API_URL', 'http://hub.test')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ project: null }) }))
+    expect(await loadClientProject('a')).toEqual({ project: null, failed: false })
+  })
+  it('429 is a failure', async () => {
+    vi.stubEnv('HUB_API_URL', 'http://hub.test')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 429, json: async () => ({}) }))
+    expect(await loadClientProject('a')).toEqual({ project: null, failed: true })
+  })
+  it('a throw or bad JSON is a failure', async () => {
+    vi.stubEnv('HUB_API_URL', 'http://hub.test')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')))
+    expect(await loadClientProject('a')).toEqual({ project: null, failed: true })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => { throw new Error('bad') } }))
+    expect(await loadClientProject('a')).toEqual({ project: null, failed: true })
+  })
+  it('missing HUB_API_URL fails, missing client id does not', async () => {
+    vi.stubEnv('HUB_API_URL', '')
+    expect((await loadClientProject('a')).failed).toBe(true)
+    vi.stubEnv('HUB_API_URL', 'http://hub.test')
+    expect(await loadClientProject('')).toEqual({ project: null, failed: false })
   })
 })
