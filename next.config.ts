@@ -28,6 +28,11 @@ function buildLocationRedirects() {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  experimental: {
+    // middleware.ts reads request bodies; the 10 MB default would cut off a
+    // portal ticket raised with several screenshots (up to 20 MB, card #440).
+    proxyClientMaxBodySize: '25mb',
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

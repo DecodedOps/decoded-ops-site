@@ -1,7 +1,7 @@
 import { auth } from '@/auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { hubFetch } from '@/lib/hub-fetch'
-import { checkRaise, checkScreenshot, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
+import { checkRaise, checkScreenshots, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
 
 interface SessionUser {
   name?: string | null
@@ -25,23 +25,22 @@ export async function POST(req: NextRequest) {
   const hubUrl = process.env.HUB_API_URL
   if (!hubUrl) return NextResponse.json({ error: 'Hub not configured' }, { status: 503 })
 
-  // JSON, or multipart when the browser sent a screenshot.
+  // JSON, or multipart when the browser sent screenshots (up to 5, card #440).
   let input: Record<string, unknown> = {}
-  let file: File | null = null
+  let files: File[] = []
   if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
     const form = await req.formData().catch(() => null)
     if (form) {
       input = { title: form.get('title'), details: form.get('details'), urgency: form.get('urgency') }
-      const f = form.get('file')
-      if (f instanceof File && f.size > 0) file = f
+      files = form.getAll('file').filter((f): f is File => f instanceof File && f.size > 0)
     }
   } else {
     input = await req.json().catch(() => ({}))
   }
   const checked = checkRaise(input)
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
-  if (file) {
-    const problem = checkScreenshot(file)
+  if (files.length) {
+    const problem = checkScreenshots(files)
     if (problem) return NextResponse.json({ error: problem }, { status: 400 })
   }
 
@@ -56,10 +55,10 @@ export async function POST(req: NextRequest) {
 
   let res: Response
   try {
-    if (file) {
+    if (files.length) {
       const body = new FormData()
       for (const [k, v] of Object.entries(fields)) body.append(k, v)
-      body.append('file', file, file.name)
+      for (const file of files) body.append('file', file, file.name)
       res = await hubFetch(`${hubUrl}/api/public/client-tickets`, {
         method: 'POST',
         body,
