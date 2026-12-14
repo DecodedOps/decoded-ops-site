@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkRaise, checkScreenshot, expectedText, finishedText, parseTicketList, raiseFailure, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
+import { checkRaise, checkScreenshot, checkScreenshots, expectedText, finishedText, parseTicketList, raiseFailure, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
 
 describe('portal tickets', () => {
   it('only a client account can see or raise tickets', () => {
@@ -32,6 +32,15 @@ describe('portal tickets', () => {
     expect(checkRaise({ title: 'a', details: 'b', urgency: 'can-wait' })).toMatchObject({ ok: true, urgency: 'can-wait' })
     expect(checkRaise({ title: 'a', details: 'b', urgency: '' })).toMatchObject({ ok: true, urgency: 'this-week' })
     expect(checkRaise({ title: 'a', details: 'b', urgency: 'now' }).ok).toBe(false)
+  })
+
+  it('several screenshots: up to 5, each checked, 20 MB together (card #440)', () => {
+    const img = (size = 1000) => ({ type: 'image/png', size })
+    expect(checkScreenshots([])).toBeNull()
+    expect(checkScreenshots([img(), img(), img()])).toBeNull()
+    expect(checkScreenshots([img(), img(), img(), img(), img(), img()])).toContain('up to 5')
+    expect(checkScreenshots([img(), { type: 'application/pdf', size: 10 }])).toContain('png')
+    expect(checkScreenshots([img(5 * 1024 * 1024), img(5 * 1024 * 1024), img(5 * 1024 * 1024), img(5 * 1024 * 1024), img(1)])).toContain('20 MB')
   })
 
   it('screenshots: images only, 5 MB at most', () => {

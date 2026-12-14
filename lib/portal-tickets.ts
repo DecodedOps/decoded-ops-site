@@ -72,6 +72,20 @@ export const DEFAULT_URGENCY: Urgency = 'this-week'
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024
 export const SCREENSHOT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 
+export const MAX_SCREENSHOTS = 5
+export const MAX_SCREENSHOTS_TOTAL_BYTES = 20 * 1024 * 1024
+
+/** A plain reason the set of images cannot go together, or null when it is fine (card #440). */
+export function checkScreenshots(files: { type: string; size: number }[]): string | null {
+  if (files.length > MAX_SCREENSHOTS) return `Add up to ${MAX_SCREENSHOTS} images.`
+  for (const f of files) {
+    const problem = checkScreenshot(f)
+    if (problem) return problem
+  }
+  if (files.reduce((n, f) => n + f.size, 0) > MAX_SCREENSHOTS_TOTAL_BYTES) return 'Those images come to over 20 MB together. Please use fewer or smaller ones.'
+  return null
+}
+
 /** A plain reason the file cannot go, or null when it is fine. */
 export function checkScreenshot(file: { type: string; size: number }): string | null {
   if (!SCREENSHOT_TYPES.includes(file.type)) return 'Add a png, jpg, webp or gif image.'
