@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, X } from 'lucide-react'
-import { DEFAULT_URGENCY, SCREENSHOT_TYPES, checkScreenshot, type Urgency } from '@/lib/portal-tickets'
+import { DEFAULT_URGENCY, MAX_SCREENSHOTS, SCREENSHOT_TYPES, checkScreenshots, type Urgency } from '@/lib/portal-tickets'
 
 const URGENCY_CHOICES: { value: Urgency; label: string }[] = [
   { value: 'can-wait', label: 'It can wait' },
@@ -24,22 +24,28 @@ export default function RaiseTicket() {
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ ref: string; attachmentFailed: boolean } | null>(null)
   const [urgency, setUrgency] = useState<Urgency>(DEFAULT_URGENCY)
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const fileInput = useRef<HTMLInputElement>(null)
 
-  const pickFile = (f: File | null) => {
+  // Picked images add to the list (card #440), so a phone user can pick one at a time.
+  const pickFiles = (picked: File[]) => {
     setError(null)
-    if (!f) return
-    const problem = checkScreenshot(f)
+    if (fileInput.current) fileInput.current.value = ''
+    if (!picked.length) return
+    const next = [...files, ...picked]
+    const problem = checkScreenshots(next)
     if (problem) {
       setError(problem)
-      if (fileInput.current) fileInput.current.value = ''
       return
     }
-    setFile(f)
+    setFiles(next)
   }
-  const removeFile = () => {
-    setFile(null)
+  const removeFile = (i: number) => {
+    setFiles((fs) => fs.filter((_, j) => j !== i))
+    if (fileInput.current) fileInput.current.value = ''
+  }
+  const clearFiles = () => {
+    setFiles([])
     if (fileInput.current) fileInput.current.value = ''
   }
 
@@ -49,12 +55,12 @@ export default function RaiseTicket() {
     setError(null)
     try {
       let init: RequestInit
-      if (file) {
+      if (files.length) {
         const body = new FormData()
         body.append('title', title)
         body.append('details', details)
         body.append('urgency', urgency)
-        body.append('file', file, file.name)
+        for (const f of files) body.append('file', f, f.name)
         init = { method: 'POST', body }
       } else {
         init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, details, urgency }) }
@@ -69,7 +75,7 @@ export default function RaiseTicket() {
       setTitle('')
       setDetails('')
       setUrgency(DEFAULT_URGENCY)
-      removeFile()
+      clearFiles()
       router.refresh()
     } catch {
       setError('We could not send that. Please check your connection and try again.')
@@ -101,7 +107,7 @@ export default function RaiseTicket() {
               <div>
                 <p className="text-[#023047] mb-2">Thanks. Your reference is <b>{done.ref}</b>. It is in your list now.</p>
                 {done.attachmentFailed && (
-                  <p className="text-sm text-[#5a7d8f] mb-4">The screenshot did not upload; reply to us with it if it matters.</p>
+                  <p className="text-sm text-[#5a7d8f] mb-4">The screenshots did not all upload; reply to us with them if they matter.</p>
                 )}
                 <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-lg border border-[#d4e8f0] text-sm font-medium text-[#023047]">
                   Close
@@ -153,23 +159,28 @@ export default function RaiseTicket() {
                   </div>
                 </fieldset>
                 <div>
-                  <label className="text-sm font-medium text-[#023047]" htmlFor="ticket-screenshot">Add a screenshot</label>
+                  <label className="text-sm font-medium text-[#023047]" htmlFor="ticket-screenshot">Add screenshots</label>
                   <div className="mt-1 text-sm text-[#5a7d8f]">
                     <input
                       id="ticket-screenshot"
                       ref={fileInput}
                       type="file"
+                      multiple
                       accept={SCREENSHOT_TYPES.join(',')}
-                      onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-                      className={file ? 'sr-only' : 'block w-full text-sm'}
+                      onChange={(e) => pickFiles(Array.from(e.target.files ?? []))}
+                      className={files.length >= MAX_SCREENSHOTS ? 'sr-only' : 'block w-full text-sm'}
                     />
-                    {file && (
-                      <p>
-                        <span className="text-[#023047]">{file.name}</span>{' '}
-                        <button type="button" onClick={removeFile} className="underline text-[#219EBC]">Remove</button>
-                      </p>
+                    {files.length > 0 && (
+                      <ul className="mt-2 space-y-1">
+                        {files.map((f, i) => (
+                          <li key={`${f.name}-${i}`}>
+                            <span className="text-[#023047]">{f.name}</span>{' '}
+                            <button type="button" onClick={() => removeFile(i)} className="underline text-[#219EBC]" aria-label={`Remove ${f.name}`}>Remove</button>
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                    {!file && <p className="text-xs mt-1">Optional. One image, up to 5 MB.</p>}
+                    <p className="text-xs mt-1">Optional. Up to {MAX_SCREENSHOTS} images, 5 MB each.</p>
                   </div>
                 </div>
                 {error && <p className="text-sm text-[#c0392b]">{error}</p>}
