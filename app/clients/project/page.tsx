@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -8,7 +8,7 @@ import { ProjectEmpty, ProjectStatus } from '@/components/portal/ProjectStatus'
 export const dynamic = 'force-dynamic'
 
 export default async function ClientProjectPage() {
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
 
   // The client always comes from the session, never from the URL.

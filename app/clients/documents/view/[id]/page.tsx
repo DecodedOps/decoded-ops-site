@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { SignPanel } from './SignPanel'
@@ -41,7 +41,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default async function DocumentViewPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const { id } = await params
@@ -148,7 +148,11 @@ export default async function DocumentViewPage({ params }: { params: Promise<{ i
         </div>
       </div>
       {doc.doc_type === 'questionnaire' ? (
-        <QuestionnaireForm docNumber={decoded} title={doc.title} />
+        session.preview ? (
+          <p style={{ padding: 24, color: '#5a7d8f' }}>This is a questionnaire the client fills in. It is switched off in preview.</p>
+        ) : (
+          <QuestionnaireForm docNumber={decoded} title={doc.title} />
+        )
       ) : (
         <>
           <div
@@ -212,7 +216,7 @@ export default async function DocumentViewPage({ params }: { params: Promise<{ i
               </div>
             </div>
           ) : (
-            <SignPanel docNumber={decoded} clientName={clientName} options={doc.options} />
+            session.preview ? null : <SignPanel docNumber={decoded} clientName={clientName} options={doc.options} />
           )}
         </>
       )}
