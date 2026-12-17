@@ -86,7 +86,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
         with:
           # WO-OPS-237: one long-lived builder on the self-hosted runners keeps layers and cache mounts (pnpm/npm store,
-          # .next/cache) between builds. Created once on trial-build-1; on a hosted runner it is simply created.
+          # .next/cache) between builds. Created once on dedicated-1; on a hosted runner it is simply created.
           name: do-persist
           driver: docker-container
           cleanup: false
