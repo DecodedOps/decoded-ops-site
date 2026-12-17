@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, FileText, FileSpreadsheet, FileBarChart } from 'lucide-react'
@@ -61,7 +61,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default async function ClientDocumentsPage() {
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
 
   const user = session.user as SessionUser

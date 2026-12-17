@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { previewWriteBlock } from '@/lib/portal-preview'
 import { NextResponse } from "next/server";
 import { hubFetch } from "@/lib/hub-fetch";
 
@@ -14,6 +15,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  { const blocked = await previewWriteBlock(); if (blocked) return blocked }
   const { session, error } = await requireSession();
   if (error) return error;
 

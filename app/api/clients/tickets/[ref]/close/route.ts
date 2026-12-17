@@ -5,7 +5,7 @@ import { actionFailure } from '@/lib/portal-tickets'
 
 /** Close one of the signed-in client's tickets, with an optional line saying why. */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ ref: string }> }) {
-  const who = await ticketCaller((await ctx.params).ref)
+  const who = await ticketCaller((await ctx.params).ref, { write: true })
   if (!who.ok) return who.response
   const input = await req.json().catch(() => ({}))
   const reason = typeof input?.reason === 'string' ? input.reason.trim().slice(0, 500) : ''

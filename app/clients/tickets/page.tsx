@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -66,7 +66,7 @@ function Summary({ items }: { items: string[] }) {
 
 export default async function ClientTicketsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const clientId = ticketClientId(user.clientId)
@@ -97,7 +97,7 @@ export default async function ClientTicketsPage({ searchParams }: { searchParams
             <h1 className="text-3xl font-bold text-[#023047] mb-2">Your tickets</h1>
             <p className="text-[#5a7d8f]">Everything you or your team have asked us for, and where each one is.</p>
           </div>
-          {clientId ? <RaiseTicket /> : null}
+          {clientId && !session.preview ? <RaiseTicket /> : null}
         </div>
 
         {!clientId ? (
