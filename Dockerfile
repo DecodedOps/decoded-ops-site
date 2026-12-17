@@ -1,1 +1,1 @@
-FROM ghcr.io/decodedops/decoded-ops-site:8e62a6221850f3aee8dcea0bfb11244fcd0a454c
+FROM ghcr.io/decodedops/decoded-ops-site:cea19d9ad5161ead0d1fcc880c5ce21f284cf5c6
