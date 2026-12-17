@@ -61,9 +61,11 @@ describe('checkPortalUserInput', () => {
 })
 
 describe('isPublicClientPath', () => {
-  it('lets only login and set-password through', () => {
+  it('lets only login, set-password and forgot-password through', () => {
     expect(isPublicClientPath('/clients/login')).toBe(true)
     expect(isPublicClientPath('/clients/set-password')).toBe(true)
+    expect(isPublicClientPath('/clients/forgot-password')).toBe(true)
+    expect(isPublicClientPath('/clients/forgot-password/x')).toBe(false)
     expect(isPublicClientPath('/clients/dashboard')).toBe(false)
     expect(isPublicClientPath('/clients/set-password/x')).toBe(false)
   })
