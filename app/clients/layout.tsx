@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { getPreview } from '@/lib/portal-preview';
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default async function ClientsLayout({
           style={{ background: '#FFB703', color: '#023047', padding: '10px 16px', fontSize: 14, fontWeight: 600, textAlign: 'center' }}
         >
           Viewing as {preview.n}: nothing you do here reaches them.{' '}
-          <a href="/clients/preview/exit" style={{ textDecoration: 'underline', marginLeft: 8 }}>Exit preview</a>
+          <Link href="/clients/preview/exit" prefetch={false} style={{ textDecoration: 'underline', marginLeft: 8 }}>Exit preview</Link>
         </div>
       )}
       {children}

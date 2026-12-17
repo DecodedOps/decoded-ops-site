@@ -1,5 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { signPreviewToken, verifyPreviewToken, type PreviewPayload } from './portal-preview'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+
+const cookieValue = vi.hoisted(() => ({ v: undefined as string | undefined }))
+vi.mock('@/auth', () => ({ auth: vi.fn() }))
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: (n: string) => (n === 'do_portal_preview' && cookieValue.v ? { value: cookieValue.v } : undefined) }),
+}))
+
+import { signPreviewToken, verifyPreviewToken, previewWriteBlock, type PreviewPayload } from './portal-preview'
 
 const base = (x: number): PreviewPayload => ({ c: 'hanicks', n: 'Hanicks Ltd', e: 'a@b.co', u: 'A', by: 'craig', x })
 
@@ -28,5 +35,17 @@ describe('portal preview token', () => {
     expect(verifyPreviewToken(undefined)).toBeNull()
     delete process.env.HUB_PUBLIC_API_KEY
     expect(verifyPreviewToken(t)).toBeNull()
+  })
+})
+
+describe('previewWriteBlock', () => {
+  beforeEach(() => { process.env.HUB_PUBLIC_API_KEY = 'test-key'; cookieValue.v = undefined })
+
+  it('returns null with no preview cookie', async () => {
+    expect(await previewWriteBlock()).toBeNull()
+  })
+  it('returns 403 while a valid preview cookie is present', async () => {
+    cookieValue.v = signPreviewToken(base(Math.floor(Date.now() / 1000) + 900))
+    expect((await previewWriteBlock())?.status).toBe(403)
   })
 })
