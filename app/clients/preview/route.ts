@@ -11,10 +11,12 @@ export function GET(req: NextRequest) {
       headers: { 'Cache-Control': 'no-store' },
     })
   }
-  const res = NextResponse.redirect(new URL('/clients/dashboard', req.nextUrl.origin))
+  // Relative redirect: behind the proxy req.nextUrl.origin is the container address, not the public host.
+  const res = new NextResponse(null, { status: 302, headers: { Location: '/clients/dashboard' } })
+  const proto = req.headers.get('x-forwarded-proto') ?? req.nextUrl.protocol.replace(':', '')
   res.cookies.set(PREVIEW_COOKIE, token, {
     httpOnly: true,
-    secure: req.nextUrl.protocol === 'https:',
+    secure: proto === 'https',
     sameSite: 'lax',
     path: '/',
     maxAge: Math.max(1, Math.floor(p.x - Date.now() / 1000)),
