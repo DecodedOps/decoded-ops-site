@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { previewWriteBlock } from '@/lib/portal-preview';
 import { NextRequest, NextResponse } from 'next/server';
 import { hubFetch } from '@/lib/hub-fetch';
 
@@ -16,6 +17,7 @@ interface SessionUser {
  * (a logged-in client can only ever upload against their own account).
  */
 export async function POST(req: NextRequest) {
+  { const blocked = await previewWriteBlock(); if (blocked) return blocked }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

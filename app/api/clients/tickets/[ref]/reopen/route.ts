@@ -5,7 +5,7 @@ import { actionFailure } from '@/lib/portal-tickets'
 
 /** Reopen one of the signed-in client's tickets closed in the last 14 days. */
 export async function POST(_req: NextRequest, ctx: { params: Promise<{ ref: string }> }) {
-  const who = await ticketCaller((await ctx.params).ref)
+  const who = await ticketCaller((await ctx.params).ref, { write: true })
   if (!who.ok) return who.response
 
   let res: Response
