@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkRaise, checkScreenshot, checkScreenshots, expectedText, finishedText, parseTicketList, raiseFailure, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
+import { actionFailure, parseTicketDetail, validFileId, validRequestId, validTicketRef, checkRaise, checkScreenshot, checkScreenshots, expectedText, finishedText, parseTicketList, raiseFailure, recentlyFinished, ticketClientId, ticketCounts, type PortalTicket } from './portal-tickets'
 
 describe('portal tickets', () => {
   it('only a client account can see or raise tickets', () => {
@@ -103,5 +103,47 @@ describe('portal ticket wording', () => {
     const old = recentlyFinished({ open: [], recent: recent.slice(0, 2) })
     expect(old.rows).toHaveLength(2)
     expect(old.more).toBe(false)
+  })
+})
+
+describe('ticket detail, refs and action failures (card #456)', () => {
+  it('validates refs, file ids and request ids', () => {
+    expect(validTicketRef('SUP-0041')).toBe(true)
+    expect(validTicketRef('SUP-123456789')).toBe(false)
+    for (const bad of ['sup-1', 'SUP-', 'SUP-1/../x', 'SUP-1?a=b', '', undefined]) expect(validTicketRef(bad)).toBe(false)
+    expect(validFileId('f_12-ab')).toBe(true)
+    expect(validFileId('../x')).toBe(false)
+    expect(validRequestId('abcd1234')).toBe(true)
+    expect(validRequestId('short')).toBe(false)
+    expect(validRequestId('has space 123')).toBe(false)
+  })
+
+  it('parses the one-ticket answer and survives odd fields', () => {
+    const t = parseTicketDetail({
+      ref: 'SUP-0041', title: 'Pick list', stage: 'Waiting on you', open: true, raisedBy: 'Sam', raisedOn: '2 Dec',
+      closedAt: null, canReply: true, canClose: true, canReopen: false, reopenUntil: null,
+      messages: [
+        { id: 1, from: 'client', name: 'Sam', at: '2026-12-02T10:00:00Z', text: 'Hi', files: [{ id: 'f1', name: 'a.png', type: 'image/png', size: 10 }, { id: '../bad', name: 'x' }] },
+        { id: 2, from: 'event', name: 'Ruby', at: '2026-12-03T10:00:00Z', text: 'closed this ticket' },
+        null,
+      ],
+    })
+    expect(t?.messages).toHaveLength(2)
+    expect(t?.messages[0].files.map((f) => f.id)).toEqual(['f1'])
+    expect(t?.messages[1]).toMatchObject({ from: 'event', files: [] })
+    expect(t).toMatchObject({ canReply: true, canClose: true, canReopen: false, closedAt: null })
+    expect(parseTicketDetail(null)).toBeNull()
+    expect(parseTicketDetail({ ref: 'nope' })).toBeNull()
+    expect(parseTicketDetail({ ref: 'SUP-1' })).toMatchObject({ messages: [], canReply: false })
+  })
+
+  it('words hub failures for reply, close and reopen', () => {
+    expect(actionFailure('reopen', 'SUP-0041', 409, 'x', 'reopen_expired').error).toBe(
+      'This ticket was closed more than 14 days ago. Please raise a new ticket and mention SUP-0041.',
+    )
+    expect(actionFailure('reply', 'SUP-1', 404).status).toBe(404)
+    expect(actionFailure('reply', 'SUP-1', 429).status).toBe(429)
+    expect(actionFailure('close', 'SUP-1', 400, 'Too long.').error).toBe('Too long.')
+    expect(actionFailure('close', 'SUP-1', 500).status).toBe(502)
   })
 })
