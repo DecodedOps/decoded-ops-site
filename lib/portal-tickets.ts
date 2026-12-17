@@ -156,3 +156,102 @@ export function recentlyFinished(list: PortalTicketList, shown = 5): { rows: Por
   return { rows: source.slice(0, shown), more: source.length > shown }
 }
 
+
+/** A ticket reference as the hub words it. Checked before it goes into a hub URL. */
+export const TICKET_REF_RE = /^SUP-\d{1,8}$/
+export const validTicketRef = (ref: unknown): ref is string => typeof ref === 'string' && TICKET_REF_RE.test(ref)
+
+/** A hub file id, checked before it goes into a hub URL. */
+export const validFileId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id)
+
+/** A request id the hub accepts (8 to 64 letters, digits or hyphens). */
+export const validRequestId = (id: unknown): id is string => typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id)
+
+export interface TicketFile {
+  id: string
+  name: string
+  type: string
+  size: number
+}
+
+export interface TicketMessage {
+  id: string
+  from: 'client' | 'us' | 'event'
+  name: string
+  at: string
+  text: string
+  files: TicketFile[]
+}
+
+export interface PortalTicketDetail extends PortalTicket {
+  raisedAt?: string
+  urgency?: string
+  closedAt: string | null
+  messages: TicketMessage[]
+  canReply: boolean
+  canClose: boolean
+  canReopen: boolean
+  reopenUntil: string | null
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '')
+
+/** Reads the hub's one-ticket answer defensively. Returns null when it is not a ticket at all. */
+export function parseTicketDetail(data: unknown): PortalTicketDetail | null {
+  if (!data || typeof data !== 'object') return null
+  const d = data as Record<string, unknown>
+  if (!validTicketRef(d.ref)) return null
+  const messages: TicketMessage[] = (Array.isArray(d.messages) ? d.messages : [])
+    .filter((m): m is Record<string, unknown> => !!m && typeof m === 'object')
+    .map((m) => ({
+      id: String(m.id ?? ''),
+      from: m.from === 'client' || m.from === 'event' ? m.from : 'us',
+      name: str(m.name),
+      at: str(m.at),
+      text: str(m.text),
+      files: (Array.isArray(m.files) ? m.files : [])
+        .filter((f): f is Record<string, unknown> => !!f && typeof f === 'object' && validFileId((f as Record<string, unknown>).id))
+        .map((f) => ({ id: String(f.id), name: str(f.name) || 'attachment', type: str(f.type), size: typeof f.size === 'number' ? f.size : 0 })),
+    }))
+  return {
+    ref: d.ref,
+    title: str(d.title),
+    stage: str(d.stage),
+    when: str(d.when),
+    open: d.open === true,
+    raisedBy: str(d.raisedBy) || undefined,
+    raisedOn: str(d.raisedOn) || undefined,
+    need: str(d.need) || undefined,
+    raisedAt: str(d.raisedAt) || undefined,
+    urgency: str(d.urgency) || undefined,
+    closedAt: str(d.closedAt) || null,
+    messages,
+    canReply: d.canReply === true,
+    canClose: d.canClose === true,
+    canReopen: d.canReopen === true,
+    reopenUntil: str(d.reopenUntil) || null,
+  }
+}
+
+export type TicketAction = 'reply' | 'close' | 'reopen'
+
+/** What the portal tells the user when the hub refuses or fails a reply, close or reopen. */
+export function actionFailure(
+  action: TicketAction,
+  ref: string,
+  status: number,
+  hubError?: unknown,
+  reason?: unknown,
+): { status: number; error: string } {
+  if (status === 409 && reason === 'reopen_expired') {
+    return { status: 409, error: `This ticket was closed more than 14 days ago. Please raise a new ticket and mention ${ref}.` }
+  }
+  const hubText = typeof hubError === 'string' && hubError.trim() ? hubError.trim() : ''
+  if (status === 404) return { status: 404, error: 'We could not find that ticket.' }
+  if (status === 429) return { status: 429, error: 'Too many requests. Please wait a minute and try again.' }
+  if (status === 409) return { status: 409, error: hubText || 'This ticket has changed since you opened it. Please refresh the page.' }
+  if (status === 400 || status === 413) {
+    return { status, error: hubText || `We could not ${action} this ticket. Please check it and try again.` }
+  }
+  return { status: 502, error: `We could not reach the support desk. Please try again, or email ${SUPPORT_EMAIL}.` }
+}
