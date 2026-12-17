@@ -5,6 +5,8 @@ export function isPublicClientPath(pathname: string): boolean {
     pathname === '/clients/preview' ||
     pathname === '/clients/preview/exit' ||
     pathname === '/clients/set-password' ||
-    pathname === '/clients/set-password/'
+    pathname === '/clients/set-password/' ||
+    pathname === '/clients/forgot-password' ||
+    pathname === '/clients/forgot-password/'
   )
 }
