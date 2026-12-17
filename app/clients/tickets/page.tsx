@@ -36,7 +36,7 @@ function OpenRow({ t }: { t: PortalTicket }) {
     <li className="flex items-start justify-between gap-4 p-4 border-t border-[#d4e8f0] first:border-t-0">
       <div className="min-w-0">
         <div className="text-xs font-semibold text-[#219EBC]">{t.ref}</div>
-        <div className="font-semibold text-[#023047]">{t.title}</div>
+        <Link href={`/clients/tickets/${t.ref}`} className="font-semibold text-[#023047] hover:text-[#219EBC]">{t.title}</Link>
         {raised && <div className="text-sm text-[#5a7d8f]">{raised}</div>}
       </div>
       <div className="text-right text-sm max-w-[45%]">
@@ -52,7 +52,7 @@ function DoneRow({ t }: { t: PortalTicket }) {
     <li className="flex items-start justify-between gap-4 p-4 border-t border-[#d4e8f0] first:border-t-0">
       <div className="min-w-0">
         <div className="text-xs font-semibold text-[#219EBC]">{t.ref}</div>
-        <div className="font-semibold text-[#023047]">{t.title}</div>
+        <Link href={`/clients/tickets/${t.ref}`} className="font-semibold text-[#023047] hover:text-[#219EBC]">{t.title}</Link>
       </div>
       <div className="text-right text-sm text-[#5a7d8f] max-w-[45%]">{finishedText(t)}</div>
     </li>
