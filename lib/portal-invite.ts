@@ -18,8 +18,10 @@ export function makeSetPasswordToken(args: {
   secret: string
   now: Date
   ttlDays?: number
+  /** Overrides ttlDays when set. */
+  ttlSeconds?: number
 }): { token: string; expiresAt: Date } {
-  const exp = Math.floor(args.now.getTime() / 1000) + (args.ttlDays ?? 14) * DAY_SECONDS
+  const exp = Math.floor(args.now.getTime() / 1000) + (args.ttlSeconds ?? (args.ttlDays ?? 14) * DAY_SECONDS)
   const sig = sign(args.secret, args.userId, exp, args.passwordHash)
   return { token: `v1.${args.userId}.${exp}.${sig}`, expiresAt: new Date(exp * 1000) }
 }

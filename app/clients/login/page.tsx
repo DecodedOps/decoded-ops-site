@@ -141,6 +141,10 @@ function LoginForm() {
           >
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
+
+          <p className="text-center text-sm">
+            <Link href="/clients/forgot-password" className="text-[#219EBC] hover:underline">Forgot your password?</Link>
+          </p>
         </form>
       </div>
     </main>
