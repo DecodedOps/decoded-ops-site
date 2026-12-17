@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { previewWriteBlock } from '@/lib/portal-preview'
 import { NextResponse } from "next/server";
 import { hubFetch } from "@/lib/hub-fetch";
 
@@ -6,6 +7,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  { const blocked = await previewWriteBlock(); if (blocked) return blocked }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -1,4 +1,5 @@
 import { auth } from '@/auth'
+import { previewWriteBlock } from '@/lib/portal-preview'
 import { NextRequest, NextResponse } from 'next/server'
 import { hubFetch } from '@/lib/hub-fetch'
 import { checkRaise, checkScreenshots, raiseFailure, ticketClientId } from '@/lib/portal-tickets'
@@ -15,6 +16,7 @@ interface SessionUser {
  * only ever raise against their own account (hubFetch adds the hub key).
  */
 export async function POST(req: NextRequest) {
+  { const blocked = await previewWriteBlock(); if (blocked) return blocked }
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const user = session.user as SessionUser
