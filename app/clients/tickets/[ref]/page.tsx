@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Paperclip } from 'lucide-react'
@@ -81,7 +81,7 @@ function Message({ m, ref_ }: { m: TicketMessage; ref_: string }) {
 
 export default async function TicketDetailPage({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const clientId = ticketClientId(user.clientId)
@@ -101,14 +101,14 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ r
             <p className="text-sm text-[#5a7d8f]">Nothing is lost. Please refresh in a minute, or email support@decodedops.co.uk.</p>
           </div>
         ) : (
-          <TicketBody t={loaded.ticket} />
+          <TicketBody t={loaded.ticket} readOnly={!!session.preview} />
         )}
       </div>
     </main>
   )
 }
 
-function TicketBody({ t }: { t: PortalTicketDetail }) {
+function TicketBody({ t, readOnly }: { t: PortalTicketDetail; readOnly: boolean }) {
   const closed = !t.open
   const raised = [t.raisedBy ? `Raised by ${t.raisedBy}` : '', t.raisedOn ?? ''].filter(Boolean).join(' · ')
   return (
@@ -133,13 +133,13 @@ function TicketBody({ t }: { t: PortalTicketDetail }) {
       ) : (
         <p className="text-[#5a7d8f] mb-10">No messages yet.</p>
       )}
-      <TicketActions
+      {!readOnly && <TicketActions
         ref_={t.ref}
         canReply={t.canReply}
         canClose={t.canClose}
         canReopen={t.canReopen}
         reopenUntil={t.reopenUntil ? day(t.reopenUntil) : null}
-      />
+      />}
     </>
   )
 }

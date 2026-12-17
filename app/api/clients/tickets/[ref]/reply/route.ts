@@ -6,7 +6,7 @@ import { actionFailure, checkScreenshots, validRequestId } from '@/lib/portal-ti
 
 /** Reply to one of the signed-in client's tickets, with up to 5 images (hub card #456). */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ ref: string }> }) {
-  const who = await ticketCaller((await ctx.params).ref)
+  const who = await ticketCaller((await ctx.params).ref, { write: true })
   if (!who.ok) return who.response
 
   let message = ''

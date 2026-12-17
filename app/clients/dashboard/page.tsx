@@ -1,4 +1,4 @@
-import { auth } from '@/auth'
+import { getPortalSession } from '@/lib/portal-preview'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { SignOutButton } from '@/components/SignOutButton'
@@ -58,7 +58,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default async function ClientDashboardPage() {
-  const session = await auth()
+  const session = await getPortalSession()
   if (!session?.user) redirect('/clients/login')
 
   const user = session.user as SessionUser
