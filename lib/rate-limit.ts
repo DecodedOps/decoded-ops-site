@@ -60,3 +60,13 @@ export const setPasswordRatelimit = () => {
     prefix: 'set-password',
   })
 }
+
+export const forgotPasswordRatelimit = () => {
+  const redis = getRedis()
+  if (!redis) return null
+  return new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, '15 m'),
+    prefix: 'forgot-password',
+  })
+}
