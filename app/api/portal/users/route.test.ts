@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const query = vi.fn()
-vi.mock('@/lib/supabase', () => ({ getDb: () => ({ query }) }))
+vi.mock('@/lib/db', () => ({ getDb: () => ({ query }) }))
 vi.mock('@/lib/rate-limit', () => ({ portalUsersRatelimit: () => null }))
 
 import { GET, POST } from '@/app/api/portal/users/route'

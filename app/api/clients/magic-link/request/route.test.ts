@@ -11,7 +11,7 @@ const query = vi.fn(async (sql: string, params?: unknown[]) => {
 })
 const sendEmail = vi.fn(async (a: { to: string; text?: string; from?: string; replyTo?: string }) => ({ success: true, to: a.to }))
 let limiter: { limit: (k: string) => Promise<{ success: boolean }> } | null = null
-vi.mock('@/lib/supabase', () => ({ getDb: () => ({ query }) }))
+vi.mock('@/lib/db', () => ({ getDb: () => ({ query }) }))
 vi.mock('@/lib/email', () => ({ sendEmail: (a: { to: string }) => sendEmail(a) }))
 vi.mock('@/lib/rate-limit', () => ({ magicLinkRatelimit: () => limiter }))
 

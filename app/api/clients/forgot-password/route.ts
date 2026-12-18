@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/supabase'
+import { getDb } from '@/lib/db'
 import { forgotPasswordRatelimit } from '@/lib/rate-limit'
 import { getAuthSecret, makeSetPasswordToken } from '@/lib/portal-invite'
 import { sendEmail } from '@/lib/email'

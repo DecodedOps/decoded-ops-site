@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
-import { getDb } from '@/lib/supabase'
+import { getDb } from '@/lib/db'
 import { portalUsersRatelimit } from '@/lib/rate-limit'
 import {
   checkPortalUserInput,

@@ -1,5 +1,5 @@
 -- Fix script: add missing columns to existing client_documents table
--- Run this in Supabase SQL Editor if you get "column does not exist" errors
+-- Run this in the Postgres database (psql or any SQL client) if you get "column does not exist" errors
 
 -- Add document_type column if it doesn't exist
 do $$

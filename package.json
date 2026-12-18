@@ -19,7 +19,6 @@
     "sync:blog-index": "node scripts/sync-blog-index.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.107.0",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
     "bcryptjs": "^3.0.3",
