@@ -5,6 +5,7 @@ import { getDb, type DbUser } from '@/lib/supabase'
 import type { Pool } from 'pg'
 import { headers } from 'next/headers'
 import { authConfig } from '@/auth.config'
+import { consumeMagicLink } from '@/lib/portal-magic-link'
 
 const MAX_FAILED_ATTEMPTS = 5
 const LOCKOUT_DURATION_MINUTES = 30
@@ -21,6 +22,30 @@ async function getClientIp(): Promise<string | null> {
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
+    // Sign-in link (decoded-ops-hub#458). Runs only from the Continue button POST, which is
+    // what uses the link up. Produces the same session shape as the password provider.
+    Credentials({
+      id: 'magic-link',
+      name: 'magic-link',
+      credentials: { token: { label: 'Token', type: 'text' } },
+      async authorize(credentials) {
+        const db = getDb()
+        if (!db || typeof credentials?.token !== 'string') return null
+        try {
+          const user = await consumeMagicLink(db, credentials.token, new Date())
+          const ipAddress = await getClientIp()
+          if (!user) {
+            await logAuditEvent(db, 'login_failed', null, null, ipAddress, null, { reason: 'link_invalid' })
+            return null
+          }
+          await db.query(`UPDATE client_users SET last_login = $1 WHERE id = $2`, [new Date().toISOString(), user.id])
+          await logAuditEvent(db, 'login_success', user.email, user.client_id, ipAddress, null, { method: 'link' })
+          return { id: user.id, email: user.email, name: user.name, clientId: user.client_id, role: user.role }
+        } catch {
+          return null
+        }
+      },
+    }),
     Credentials({
       name: 'credentials',
       credentials: {
