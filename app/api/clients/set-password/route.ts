@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import { getDb } from '@/lib/supabase'
+import { getDb } from '@/lib/db'
 import { setPasswordRatelimit } from '@/lib/rate-limit'
 import {
   checkNewPassword,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/supabase'
+import { getDb } from '@/lib/db'
 import { magicLinkRatelimit } from '@/lib/rate-limit'
 import { createMagicLink, MAGIC_LINK_TTL_MINUTES } from '@/lib/portal-magic-link'
 import { sendEmail } from '@/lib/email'

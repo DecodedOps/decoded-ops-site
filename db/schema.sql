@@ -1,5 +1,5 @@
--- Supabase database schema for Decoded Ops Client Portal
--- Run this SQL in your Supabase SQL Editor
+-- Decoded Ops Client Portal database schema
+-- Run this SQL in the Postgres database (psql or any SQL client)
 -- Safe to run multiple times — all operations are idempotent
 
 -- Enable UUID extension

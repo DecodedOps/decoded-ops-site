@@ -11,7 +11,7 @@ const query = vi.fn(async (sql: string, params: unknown[]) => {
   }
   return { rows: [] }
 })
-vi.mock('@/lib/supabase', () => ({ getDb: () => ({ query }) }))
+vi.mock('@/lib/db', () => ({ getDb: () => ({ query }) }))
 vi.mock('@/lib/rate-limit', () => ({ setPasswordRatelimit: () => null }))
 
 import { POST } from '@/app/api/clients/set-password/route'

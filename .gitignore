@@ -53,7 +53,7 @@ SCOTSHIRTS_SETUP.md
 SECURITY_HARDENING_DIRECTIVE.md
 SECURITY_MIGRATION.md
 OPENCODE_INSTRUCTIONS.md
-supabase/MIGRATION*.md
+db/MIGRATION*.md
 
 .vercel
 # lane / loop runtime churn (wo-github-org-move tidy, 13 Oct 2026)

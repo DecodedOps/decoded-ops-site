@@ -1,5 +1,5 @@
 -- Create client portal tables (client_users + auth_audit_log)
--- Paste this into Supabase Studio → SQL Editor and click Run
+-- Run this in the Postgres database (psql or any SQL client)
 -- Safe to run multiple times — all IF NOT EXISTS
 
 create extension if not exists "uuid-ossp";

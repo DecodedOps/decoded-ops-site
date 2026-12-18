@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
-import { getDb, type DbUser } from '@/lib/supabase'
+import { getDb, type DbUser } from '@/lib/db'
 import type { Pool } from 'pg'
 import { headers } from 'next/headers'
 import { authConfig } from '@/auth.config'

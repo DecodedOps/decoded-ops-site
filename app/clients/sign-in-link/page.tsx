@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getDb } from '@/lib/supabase'
+import { getDb } from '@/lib/db'
 import { magicLinkIsLive } from '@/lib/portal-magic-link'
 import ContinueButton from './ContinueButton'
 

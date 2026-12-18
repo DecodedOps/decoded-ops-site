@@ -5,7 +5,7 @@ let rows: Record<string, unknown>[] = []
 const query = vi.fn(async () => ({ rows }))
 const sendEmail = vi.fn(async (a: { to: string; text?: string }) => ({ success: true, to: a.to }))
 let limiter: { limit: (k: string) => Promise<{ success: boolean }> } | null = null
-vi.mock('@/lib/supabase', () => ({ getDb: () => ({ query }) }))
+vi.mock('@/lib/db', () => ({ getDb: () => ({ query }) }))
 vi.mock('@/lib/email', () => ({ sendEmail: (a: { to: string; text?: string }) => sendEmail(a) }))
 vi.mock('@/lib/rate-limit', () => ({ forgotPasswordRatelimit: () => limiter }))
 

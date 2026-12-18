@@ -60,11 +60,11 @@ app/                    Next.js App Router — pages + API routes
   sitemap.ts, robots.ts, opengraph-image.tsx
 components/             Shared React components (Header, Footer, AppShell, VideoEmbed,
                         JsonLd, BreadcrumbSchema, calculators/, graphics/, schematics/)
-lib/                    supabase.ts (plain pg Pool), auth via ../auth.ts, email.ts (Resend/SMTP),
+lib/                    db.ts (plain pg Pool), auth via ../auth.ts, email.ts (Resend/SMTP),
                         rate-limit.ts (Upstash), hub-fetch.ts, constants.ts
 data/                   blog-index.json, pricing-v11.json, locations.ts, problem-routing.ts,
                         problem-videos.ts, sector-routing.ts, route-slugs.json
-supabase/               SQL schema for client-portal tables (historic folder name; paste-by-hand only)
+db/                     SQL schema for client-portal tables (paste-by-hand only)
 scripts/                content-audit.mjs, sync-blog-index.mjs, hash-password.mjs,
                         generate-route-slugs.mjs, generate-playbook-pdfs.sh, reset-portal-password.mjs
 docs/                   content-audit.md (stale generated dump — see CHANGES.md)
