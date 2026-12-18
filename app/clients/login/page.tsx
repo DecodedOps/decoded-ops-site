@@ -17,6 +17,30 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [tooManyAttempts, setTooManyAttempts] = useState(false)
+  const [usePassword, setUsePassword] = useState(false)
+  const [sentMessage, setSentMessage] = useState('')
+
+  async function handleLinkSubmit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch('/api/clients/magic-link/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Something went wrong. Please try again.')
+      } else {
+        setSentMessage(data.message)
+      }
+    } catch {
+      setError('Something went wrong. Please try again.')
+    }
+    setLoading(false)
+  }
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -91,6 +115,7 @@ function LoginForm() {
           </div>
         )}
 
+        {usePassword ? (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label htmlFor="email" className="block text-xs font-medium text-[#023047] mb-1.5 uppercase tracking-wider">
@@ -144,8 +169,52 @@ function LoginForm() {
 
           <p className="text-center text-sm">
             <Link href="/clients/forgot-password" className="text-[#219EBC] hover:underline">Forgot your password?</Link>
+            {' · '}
+            <button type="button" onClick={() => { setUsePassword(false); setError('') }} className="text-[#219EBC] hover:underline">Email me a link instead</button>
           </p>
         </form>
+        ) : sentMessage ? (
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-[#023047]">Check your email</h2>
+            <div className="text-sm rounded-lg px-4 py-2.5 text-[#023047] bg-[#e8f4f8] border border-[#d4e8f0]">
+              {sentMessage} It works once and lasts 15 minutes.
+            </div>
+            <button type="button" onClick={() => setSentMessage('')} className="text-sm text-[#219EBC] hover:underline">Use a different email</button>
+          </div>
+        ) : (
+          <form onSubmit={handleLinkSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="link-email" className="block text-xs font-medium text-[#023047] mb-1.5 uppercase tracking-wider">
+                Email
+              </label>
+              <input
+                id="link-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.co.uk"
+                required
+                autoComplete="email"
+                className="w-full px-4 py-3 bg-white border border-[#d4e8f0] rounded-lg text-[#023047] text-sm placeholder-[#5a7d8f] focus:outline-none focus:ring-2 focus:ring-[#219EBC] focus:border-transparent transition"
+              />
+            </div>
+            {error && (
+              <div className="text-sm rounded-lg px-4 py-2.5 text-[#FB8500] bg-[rgba(251,133,0,0.08)] border border-[rgba(251,133,0,0.25)]">
+                {error}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full px-5 py-3 bg-[#FFB703] text-[#023047] rounded-lg hover:bg-[#FB8500] hover:text-white transition-colors text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? 'Sending...' : 'Email me a sign-in link'}
+            </button>
+            <p className="text-center text-sm">
+              <button type="button" onClick={() => { setUsePassword(true); setError('') }} className="text-[#219EBC] hover:underline">Use a password instead</button>
+            </p>
+          </form>
+        )}
       </div>
     </main>
   )

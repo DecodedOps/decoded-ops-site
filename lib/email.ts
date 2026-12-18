@@ -21,6 +21,8 @@ export interface SendEmailInput {
   html: string;
   text?: string;
   replyTo?: string;
+  /** Overrides the configured From address for this one message. */
+  from?: string;
 }
 
 export interface SendEmailResult {
@@ -52,7 +54,7 @@ async function sendResend(input: SendEmailInput): Promise<SendEmailResult> {
   const resend = new Resend(process.env.RESEND_API_KEY);
 
   const { data, error } = await resend.emails.send({
-    from: getFromRaw(),
+    from: input.from || getFromRaw(),
     to: input.to,
     subject: input.subject,
     html: input.html,
@@ -81,7 +83,7 @@ async function sendSmtp(input: SendEmailInput): Promise<SendEmailResult> {
 
   try {
     const info = await transporter.sendMail({
-      from: getFromRaw(),
+      from: input.from || getFromRaw(),
       to: input.to,
       subject: input.subject,
       html: input.html,
