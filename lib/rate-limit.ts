@@ -70,3 +70,13 @@ export const forgotPasswordRatelimit = () => {
     prefix: 'forgot-password',
   })
 }
+
+export const magicLinkRatelimit = () => {
+  const redis = getRedis()
+  if (!redis) return null
+  return new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, '15 m'),
+    prefix: 'magic-link',
+  })
+}
