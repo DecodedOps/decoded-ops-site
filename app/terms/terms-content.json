@@ -1,0 +1,288 @@
+{
+  "definitions": [
+    {
+      "term": "Agreement",
+      "text": "These terms, the Order Form and the Setup scope schedule, read together."
+    },
+    {
+      "term": "Supplier",
+      "text": "Craig Blackman, trading as Decoded Ops, Worthing, West Sussex."
+    },
+    {
+      "term": "Client",
+      "text": "The business named in the Order Form."
+    },
+    {
+      "term": "Platform",
+      "text": "Decoded Works, Decoded Proof and Decoded Commerce, in the edition and modules named in the Order Form, including every update released while the licence runs."
+    },
+    {
+      "term": "Shared Components",
+      "text": "The code, designs, models and know-how that make up the Platform and are used for every client, including anything built for the Client that the Supplier also adds to the Platform."
+    },
+    {
+      "term": "Client Data",
+      "text": "Everything the Client or its customers put into the Platform or load into it, and the records the Platform creates from it."
+    },
+    {
+      "term": "Bespoke Code",
+      "text": "Code written only for the Client under a Setup scope or a quoted extra, that the Client has paid for in full, and that is not part of the Shared Components."
+    },
+    {
+      "term": "Route",
+      "text": "Rent or Own, as chosen in the Order Form. Rent means the Client pays a monthly Licence Fee. Own means the Client pays the outright price in one payment and then the monthly Care fee."
+    },
+    {
+      "term": "Licence Fee",
+      "text": "The monthly amount for the Platform on the Rent route, as stated in the Order Form."
+    },
+    {
+      "term": "Care Fee",
+      "text": "The monthly amount for hosting, support and updates on the Own route, as stated in the Order Form."
+    },
+    {
+      "term": "Live System",
+      "text": "The production copy of the Platform the Client trades on. A test copy is called Staging."
+    },
+    {
+      "term": "Support Hours",
+      "text": "09:00 to 17:30 UK time, Monday to Friday, excluding bank holidays in England. A Business Day is a day with Support Hours."
+    },
+    {
+      "term": "Third-Party Services",
+      "text": "Software, platforms and services supplied by someone other than the Supplier, for example Shopify, Stripe, Microsoft 365, accounts packages, carriers and hardware."
+    }
+  ],
+  "clauses": [
+    {
+      "title": "The agreement",
+      "items": [
+        "These terms, the Order Form and the Setup scope schedule are the whole agreement between the Supplier and the Client, and replace anything discussed before them.",
+        "If the documents disagree, the Order Form wins, then these terms, then the Setup scope schedule.",
+        "A change to the agreement is only effective in writing, signed or confirmed by email by both parties."
+      ]
+    },
+    {
+      "title": "The licence",
+      "items": [
+        "The Supplier grants the Client a non-exclusive, non-transferable licence to use the Platform for its own business, and for the group companies named in the Order Form, for the term of the agreement.",
+        "On the Rent route the licence runs only while the Licence Fee is paid. If the Client stops paying and does not put it right within 30 days of a written reminder, the licence ends, subject to clause 13.",
+        "On the Own route, when the outright price has been paid in full the licence becomes permanent and irrevocable. It continues if the Client stops paying the Care Fee, but hosting, support and updates then stop.",
+        "The Client may not resell, sub-license or offer the Platform to anyone outside the companies named in the Order Form."
+      ]
+    },
+    {
+      "title": "Term and minimum period",
+      "items": [
+        "The agreement starts on the date in the Order Form and runs for a minimum of 12 months. After that it continues month to month until either side gives 30 days written notice.",
+        "The Client may not end the agreement during the first 12 months except under clause 14 (ending the agreement for cause) or clause 13 (continuity).",
+        "Setup and implementation are covered by the Setup scope schedule. Its price is valid for 6 months from the date of the quote."
+      ]
+    },
+    {
+      "title": "Fees and payment",
+      "items": [
+        "The Client pays the setup fee, the Licence Fee or Care Fee, and any quoted extras, at the amounts and dates in the Order Form. All amounts are exclusive of VAT, which is added at the rate in force.",
+        "The Supplier invoices monthly in advance for recurring fees. Invoices are due in 14 days. Overdue amounts carry interest at 4% over the Bank of England base rate under the Late Payment of Commercial Debts (Interest) Act 1998.",
+        "The Supplier may increase recurring fees once in any 12 months, on at least 60 days written notice. The increase is capped at the percentage rise in the UK Consumer Prices Index over the previous 12 months, as last published by the Office for National Statistics before the notice.",
+        "Paying the setup fee and the first 12 months of recurring fees upfront saves 15% on those amounts. That is the only discount.",
+        "Nothing outside the Order Form and the Setup scope schedule is done or charged without a written quote that the Client accepts first."
+      ]
+    },
+    {
+      "title": "Buying the Platform from the Rent route",
+      "items": [
+        "A Client on the Rent route may move to the Own route at any time by paying the outright price in the Supplier's price book on the date it asks, less any credit stated in the Order Form.",
+        "After that payment the Client pays the Care Fee instead of the Licence Fee, and clause 2.3 applies.",
+        "Buying does not change the Shared Components, which stay with the Supplier under clause 6."
+      ]
+    },
+    {
+      "title": "Ownership of the code and Shared Components",
+      "items": [
+        "The Supplier owns the Shared Components. Nothing in the agreement transfers them to the Client, and the Supplier keeps the right to use them for other clients.",
+        "Where the Client has paid in full for Bespoke Code, the Supplier grants the Client a permanent, non-exclusive, royalty-free licence to use and modify that Bespoke Code for its own business. The Client owns outright the designs, brand templates, site content and copy created only for it.",
+        "Paid custom work is built on the main Platform behind the Client's own settings. If the Client asks for something that can only be built as a one-off, the Supplier will say so in the quote and add a monthly maintenance charge."
+      ]
+    },
+    {
+      "title": "The Client's data and getting it out",
+      "items": [
+        "Client Data belongs to the Client at all times, whatever the Route and whether or not fees are up to date.",
+        "The Client may ask for a full export of its Client Data at any time, in a standard format (CSV or database dump with a description of the fields). It is free, and the Supplier provides it within 5 Business Days.",
+        "When the agreement ends, the Supplier keeps the Live System available read-only for 30 days so the Client can take its export, then deletes the Client Data from live systems within a further 30 days and from backups on the normal backup cycle, and confirms in writing."
+      ]
+    },
+    {
+      "title": "Data protection",
+      "items": [
+        "The Client is the controller of personal data in the Client Data and the Supplier is its processor. Schedule 1 sets out what the Supplier does with that data and is the data processing agreement for UK GDPR article 28.",
+        "Each side complies with the data protection law that applies to it."
+      ]
+    },
+    {
+      "title": "Support and service levels",
+      "items": [
+        "The Supplier supports the Live System under Schedule 2: how to ask, the priorities, the response times and the fix targets.",
+        "The Supplier targets 99.5% availability of the Live System in each calendar month, measured outside planned maintenance announced at least 2 Business Days ahead. Schedule 2 sets out how that is measured and the service credit that applies if unplanned downtime goes beyond its limit. A credit is the Client's only remedy for the shortfall.",
+        "What the Licence Fee or Care Fee includes and excludes is stated in Schedule 3."
+      ]
+    },
+    {
+      "title": "Liability",
+      "items": [
+        "Nothing in the agreement limits liability for death or personal injury caused by negligence, fraud, or anything else that cannot be limited by law.",
+        "Each side's total liability to the other in any 12-month period for everything arising under the agreement is limited to the fees paid and payable by the Client for that period, and for the first 12 months to the fees payable for those 12 months.",
+        "Neither side is liable to the other for loss of profit, loss of goodwill, or indirect or consequential loss.",
+        "The Supplier is not responsible for Third-Party Services, for a decision the Client takes using the Platform's output, or for the Client's own failure to keep access details safe."
+      ]
+    },
+    {
+      "title": "Confidentiality",
+      "items": [
+        "Each side keeps the other's confidential information confidential, uses it only for the agreement, and discloses it only to people who need it for that purpose or where the law requires.",
+        "This does not apply to information that is public, that the receiving side already had or got lawfully elsewhere, or that it developed independently. It continues for 3 years after the agreement ends."
+      ]
+    },
+    {
+      "title": "AI-assisted delivery",
+      "items": [
+        "The Supplier uses AI tools to help build and support the Platform. A person reviews work before it goes live, and the Supplier stays responsible for it.",
+        "Client Data is not used to train AI models. Where an AI feature in the Platform sends data to a model provider, that is named in Schedule 1 under sub-processors."
+      ]
+    },
+    {
+      "title": "Continuity",
+      "items": [
+        "The Supplier keeps a current copy of the code needed to run the Client's Platform off-site, separate from the Live System, and updates it at least every 3 months. The Client can ask to check it.",
+        "If the Supplier stops trading, or cannot provide hosting and support for a continuous period of 30 days for a reason other than the Client not paying, the Client is entitled on request to a runnable copy of its Platform, the code needed to run it and a full copy of its Client Data. It comes with a licence to run and maintain it for the Client's own business, whichever Route the Client is on.",
+        "The Client may not resell that copy or use it for anyone outside the companies named in the Order Form."
+      ]
+    },
+    {
+      "title": "Ending the agreement for cause",
+      "items": [
+        "Either side may end the agreement by written notice if the other commits a material breach and does not put it right within 30 days of written notice, or becomes insolvent.",
+        "On the Rent route the licence ends when the agreement ends. On the Own route the permanent licence under clause 2.3 continues.",
+        "Anything owed to the Supplier for work done and fees up to the end date remains payable."
+      ]
+    },
+    {
+      "title": "General",
+      "items": [
+        "Neither side may assign the agreement without the other's written consent, which is not unreasonably withheld.",
+        "Neither side is liable for a delay caused by something outside its reasonable control, other than a failure to pay.",
+        "The agreement is governed by the law of England and Wales and the courts of England and Wales have exclusive jurisdiction.",
+        "Craig Blackman trades as Decoded Ops as a sole trader. Nothing in the agreement creates a company or partnership."
+      ]
+    }
+  ],
+  "schedule1": {
+    "title": "Schedule 1 · Data processing",
+    "rows": [
+      {
+        "label": "Subject matter",
+        "value": "Migration of customer, contact, order and artwork records into Decoded Works; support of the live system."
+      },
+      {
+        "label": "Duration",
+        "value": "For the term of the agreement, then deletion as set out in clause 7.3."
+      },
+      {
+        "label": "Nature and purpose",
+        "value": "Hosting and running the Platform for the Client, support access to resolve issues, and backups."
+      },
+      {
+        "label": "Personal data",
+        "value": "Names, business contact details, order history, delivery addresses. No special category data."
+      },
+      {
+        "label": "Data subjects",
+        "value": "The Client's customers, their staff, and the Client's own staff."
+      },
+      {
+        "label": "Sub-processors",
+        "value": "OVH (hosting, EU) · Cloudflare (file storage and DNS) · Mailgun (email, EU region) · the accounts package named in the scope · any AI model provider used by an AI feature the Client switches on (clause 12.2). Changes notified in writing with 14 days to object."
+      },
+      {
+        "label": "Security",
+        "value": "Access by named accounts with MFA, encrypted in transit and at rest, exports held only for the migration and then deleted."
+      }
+    ]
+  },
+  "schedule2": {
+    "title": "Schedule 2 · Support and service levels",
+    "help": {
+      "label": "2.1 How to get help",
+      "value": "Report an issue by email to support@decodedops.co.uk or through Get help in Works. If something has stopped the business working (a P1, such as taking orders, the tills or despatch), choose “It’s stopping us working” in Works, or start the email subject with URGENT, and it is looked at first. Each report should say which business, what happened, and who is affected. The Supplier sets the priority reasonably using the table in 2.2. The Client can ask for it to be raised, and the Supplier will explain if it disagrees."
+    },
+    "prioritiesCaption": "2.2 Priorities, response times and targets. Response means a person has acknowledged the issue, assessed it and set out the next step. It does not mean an automated reply.",
+    "priorities": [
+      {
+        "priority": "P1 Critical",
+        "meaning": "The Live System is down for a business, or a core activity has stopped: taking orders, tills, booking stock in or out, despatch. Also any suspected data breach.",
+        "response": "1 Support Hour. Outside Support Hours: reasonable endeavours by email.",
+        "target": "Service restored or a workaround in place within 4 Support Hours, then a permanent fix as soon as practicable."
+      },
+      {
+        "priority": "P2 High",
+        "meaning": "A major function is impaired, or a workaround exists but is costly. Includes P2 issues in the two weeks after any Go-live, which are handled at P1 response.",
+        "response": "4 Support Hours",
+        "target": "2 Business Days"
+      },
+      {
+        "priority": "P3 Normal",
+        "meaning": "A minor fault, one user affected, or a cosmetic problem.",
+        "response": "Next Business Day",
+        "target": "10 Business Days, or the next scheduled release"
+      },
+      {
+        "priority": "P4 Request",
+        "meaning": "A question, how-to, or small change.",
+        "response": "2 Business Days",
+        "target": "Scheduled into the agreed plan, or quoted under clause 4.5"
+      }
+    ],
+    "rows": [
+      {
+        "label": "2.3 Availability",
+        "value": "Target: the Live System, and any website the Supplier built for the Client, available 99.5% of the time in each calendar month, measured by the Supplier's uptime monitoring and incident log. Planned maintenance and the exclusions in 2.6 are not counted. Availability is reported on request."
+      },
+      {
+        "label": "2.4 Service credits",
+        "value": "Downtime runs from the earlier of the monitoring alert or the Client's P1 report, until service is restored. If unplanned downtime on the Live System, for reasons within the Supplier's control, adds up to more than 8 Support Hours in a calendar month, the Client earns a credit of 5% of that month's Licence Fee or Care Fee for each further 8 Support Hours or part of them, up to 25% of that month's Licence Fee or Care Fee. The Client claims a credit in writing within 30 days of the month's end, and it is deducted from the next invoice. Credits are the only financial remedy for availability, subject to 10.1."
+      },
+      {
+        "label": "2.5 Maintenance, backups and recovery",
+        "value": "Planned maintenance happens between 20:00 and 07:00 UK time, with at least two Business Days' notice, and avoids trading hours and peak weeks agreed with the Client. Urgent security patches may be applied sooner, with as much notice as possible. Production databases are backed up every hour and backups are kept off-site for 14 days. Recovery point target: no more than 1 hour of data lost. Recovery time target for a full restore: 1 Business Day. A restore needed because of the Client's own mistake (for example a bulk deletion) is included once a quarter; after that it is quoted under clause 4. Restores are tested at least twice a year."
+      },
+      {
+        "label": "2.6 What the service levels do not cover",
+        "value": "Outages or changes in Third-Party Services and the public internet; the Client's devices, networks, printers, connectivity and other on-site equipment; problems caused by changes made by the Client or its other suppliers, or by use outside the training and guides provided; Staging, previews, trials and features marked as beta; and events outside the Supplier's reasonable control, such as a failure of a major cloud, internet or power provider. The Supplier will still help with these on a reasonable-endeavours basis, and will say first if the help becomes chargeable."
+      }
+    ]
+  },
+  "schedule3": {
+    "title": "Schedule 3 · What the Licence Fee or Care Fee includes",
+    "thirdPartyLabel": "Third-Party Services",
+    "thirdParty": "Third-Party Services are supplied under their own terms and paid for by the Client directly, or re-charged at cost where agreed in advance. The Supplier acts as adviser and integrator, takes no commission, and is not responsible for a third party's availability, pricing, changes or decisions. Accounts are held in the Client's own name, with the Supplier given administrator access.",
+    "included": [
+      "The Platform edition named in the Order Form, with a Live System and a Staging copy.",
+      "Hosting, monitoring, security updates and backups (Schedule 2).",
+      "Support under Schedule 2 for everything live.",
+      "Every update and new feature released to the Platform.",
+      "The how-to guides in the Platform.",
+      "A full export of the Client's data at any time (clause 7)."
+    ],
+    "notIncluded": [
+      "The Supplier's time on setup, data migration, training and anything built just for the Client, which is priced in the Order Form or quoted under clause 4.5.",
+      "Third-Party Services and their running costs (for example Shopify and its apps, card fees, domains, email sending and Microsoft 365 licences).",
+      "Hardware and its installation.",
+      "General IT support, devices, networks, connectivity and telephony.",
+      "The Client's own data entry, labelling and stock counts.",
+      "Marketing, advertising and the work of other agencies.",
+      "Legal, tax and accounting advice.",
+      "Site visits, unless the Order Form includes them."
+    ]
+  }
+}

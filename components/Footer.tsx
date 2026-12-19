@@ -165,6 +165,7 @@ export function Footer() {
           <nav aria-label="Legal and account">
             <Link href="/clients/login">Client login</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
             <Link href="/cookies">Cookies</Link>
             <CookieSettingsButton />
           </nav>

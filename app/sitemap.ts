@@ -84,6 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/problems`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE_URL}/resources/six-sigma`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'yearly', priority: 0.65 },
     { url: `${BASE_URL}/privacy`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${BASE_URL}/terms`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE_URL}/pricing`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.85 },
     { url: `${BASE_URL}/resources`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/resources/audit-checklist`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'yearly', priority: 0.7 },
