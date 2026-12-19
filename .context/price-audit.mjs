@@ -47,6 +47,7 @@ const CLIENT_COST = /150,000|10,000 |£150|£10,000/;
  */
 const ALLOWED_FILES = new Set([
   'app/pricing/page.tsx',
+  'data/works-2027.ts', // Works from-prices and competitor list prices, sourced in the file (delivery#872)
   'app/small-business/page.tsx',
   'public/llms.txt',
 ]);
@@ -161,6 +162,8 @@ if (process.argv.includes('--check')) {
         const numStr = h.replace(/[£,]/g, '');
         const num = parseFloat(numStr);
         if (isNaN(num)) continue;
+        // Works from-prices (9 Dec / 18 Dec 2026 rulings, delivery#872): allowed in the Works content file only.
+        if (r.file === 'data/works-2027.ts' && [995, 1395, 2445].includes(Math.round(num))) continue;
         if (forbiddenPublic.has(String(Math.round(num)))) {
           bad.push(`${r.file}:${r.line}  forbidden_public ${h}  ${r.text.slice(0, 90)}`);
         }
