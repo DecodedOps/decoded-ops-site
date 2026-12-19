@@ -1,3 +1,4 @@
+import { allWorksPages } from '@/data/works-2027';
 import { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 import localBlogPosts from '@/data/blog-index.json'
@@ -74,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/cookies`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE_URL}/deliver`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/apps`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.8 },
+    ...allWorksPages().map((p) => ({ url: `${BASE_URL}${p.path}`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly' as const, priority: p.path === '/works' ? 0.9 : 0.8 })),
     { url: `${BASE_URL}/apps/works`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/apps/proof`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.75 },
     { url: `${BASE_URL}/apps/commerce`, lastModified: new Date(SITE_CONTENT_UPDATED), changeFrequency: 'monthly', priority: 0.75 },
