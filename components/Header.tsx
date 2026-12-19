@@ -69,7 +69,7 @@ const helpHow: NavGroup = {
 const softwareProducts: NavGroup = {
   title: 'The four products',
   items: [
-    { label: 'Works', sub: 'The ERP for decorated goods', href: '/apps/works' },
+    { label: 'Works', sub: 'The ERP for decorated goods', href: '/works' },
     { label: 'Proof', sub: 'Versions, approvals and delivery', href: '/apps/proof' },
     { label: 'Commerce', sub: 'B2B ordering for your customers', href: '/apps/commerce' },
     { label: 'Catalogue', sub: 'Supplier feeds in, one clean catalogue', href: '/apps/catalogue' },

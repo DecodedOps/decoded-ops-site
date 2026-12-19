@@ -27,7 +27,7 @@ const workWithMeLinks: FooterLink[] = [
 ];
 
 const appsLinks: FooterLink[] = [
-  { label: 'Works', href: '/apps/works' },
+  { label: 'Works', href: '/works' },
   { label: 'Proof', href: '/apps/proof' },
   { label: 'Commerce', href: '/apps/commerce' },
   { label: 'Catalogue', href: '/apps/catalogue' },

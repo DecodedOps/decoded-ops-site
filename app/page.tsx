@@ -152,6 +152,21 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Works band (Refs DecodedOps/delivery#872) */}
+        <section className="g-off" data-od-id="works-band">
+          <div className="wrap" style={{ padding: '48px 0', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ maxWidth: 680 }}>
+              <span className="eyebrow">Decoded Works</span>
+              <h2>The ERP for decorated goods and product businesses.</h2>
+              <p className="t-body">Orders, artwork, production, stock, purchasing, your web shop and your accounts on one system, set up around how you work.</p>
+            </div>
+            <div className="btn-row">
+              <Link className="btn btn--primary" href="/works/walkthrough">Book a walkthrough</Link>
+              <Link className="btn btn--outline" href="/works">See Works</Link>
+            </div>
+          </div>
+        </section>
+
         {/* ══════════ 02 · THE LEDGER ══════════ */}
         <section className="g-navy ledger-sec" id="s2" data-od-id="cost">
           <div className="do-dot-grid" aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
