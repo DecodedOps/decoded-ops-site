@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug?: string[] }> };
 const pathOf = (slug?: string[]) => '/works' + (slug && slug.length ? '/' + slug.join('/') : '');
 
 export function generateStaticParams() {
-  return allWorksPages().map((p) => ({ slug: p.path === '/works' ? [] : p.path.replace(/^\/works\//, '').split('/') }));
+  return allWorksPages().filter((p) => p.path !== '/works').map((p) => ({ slug: p.path.replace(/^\/works\//, '').split('/') }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
