@@ -85,8 +85,11 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ r
   if (!session?.user) redirect('/clients/login')
   const user = session.user as SessionUser
   const clientId = ticketClientId(user.clientId)
-  if (!clientId || !user.email || !validTicketRef(ref)) notFound()
-  const loaded = await fetchTicket(ref, clientId, user.email)
+  // A preview carries no portal user (decoded-ops-hub#488): it reads the ticket with no viewer
+  // address, so nothing is marked "mine" and every write stays switched off.
+  const email = user.email || (session.preview ? '' : null)
+  if (!clientId || email === null || !validTicketRef(ref)) notFound()
+  const loaded = await fetchTicket(ref, clientId, email)
   if (loaded.kind === 'missing') notFound()
 
   return (
